@@ -21,31 +21,6 @@ services:
       retries: 20
       start_period: 30s
 
-  api:
-    build:
-      context: ./fichachef-api
-    container_name: fichachef-api
-    restart: unless-stopped
-    environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
-      SPRING_DATASOURCE_USERNAME: ${MYSQL_USER}
-      SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
-    ports:
-      - "8080:8080"
-    depends_on:
-      mysql:
-        condition: service_healthy
-
-  web:
-    build:
-      context: ./frontend
-    container_name: fichachef-web
-    restart: unless-stopped
-    ports:
-      - "4200:80"
-    depends_on:
-      - api
-
   phpmyadmin:
     image: phpmyadmin:5
     container_name: fichachef-phpmyadmin

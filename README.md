@@ -78,7 +78,7 @@ FichaChef/
 │   ├── Dockerfile
 │   ├── nginx.conf
 │   └── package.json
-├── docker-compose.yml           # Orquestração completa (MySQL + API + Frontend)
+├── docker-compose.yml           # Infraestrutura Docker (MySQL + phpMyAdmin)
 ├── .env.example                 # Modelo das variáveis do Compose
 ├── LICENSE                      # Licença MIT
 └── README.md
@@ -149,15 +149,17 @@ O sistema implementa validações tanto na interface quanto na camada de serviç
 
 * [Docker](https://www.docker.com/) e **Docker Compose** instalados.
 
-* *(Opcional para desenvolvimento local)* Java 25+, Maven 3.9+ e Node.js 24 LTS.
+* Java 25+ e Maven 3.9+ para o backend.
 
-### Opção 1: Subindo tudo com Docker (Recomendado)
+* Node.js 24 LTS e npm para o frontend.
+
+### 1. Subir MySQL e phpMyAdmin
 
 Na raiz do repositório (`FichaChef/`), crie o arquivo de variáveis e suba os containers:
 
 ```bash
 cp .env.example .env
-docker compose up --build
+docker compose up -d
 ```
 
 Para parar os containers:
@@ -166,19 +168,13 @@ Para parar os containers:
 docker compose down
 ```
 
-Após a inicialização dos containers, os serviços estarão disponíveis nos seguintes endereços:
-
-* **Aplicação Web (Frontend Angular):** `http://localhost:4200`
-
-* **API REST (Backend Spring Boot):** `http://localhost:8080`
-
-* **Documentação Interativa (Swagger UI):** `http://localhost:8080/swagger-ui.html`
+Após a inicialização dos containers:
 
 * **Banco de Dados (MySQL 8.4):** `localhost:3307` (Database: `fichachef_db`)
 
 * **phpMyAdmin:** `http://localhost:8081`
 
-> A porta **3307** é usada no host para não conflitar com o MySQL do XAMPP, que ocupa a 3306. Dentro da rede Docker a API continua falando com o MySQL na 3306.
+> A porta **3307** é usada no host para não conflitar com o MySQL do XAMPP, que ocupa a 3306.
 
 #### Acessando o banco pelo phpMyAdmin
 
@@ -191,40 +187,37 @@ Abra `http://localhost:8081`. O container já entra como `root` (senha definida 
 | Host | `127.0.0.1` |
 | Porta | `3307` |
 | Usuário | `fichachef` (ou `root`) |
-| Senha | a definida em `.env` |
+| Senha | `root_password` |
 | Database | `fichachef_db` |
 
 Comandos úteis:
 
 ```bash
 docker compose ps              # status dos containers
-docker compose logs -f api     # logs da API
-docker compose down            # para tudo (mantém os dados)
-docker compose down -v         # para tudo e apaga o volume do banco
+docker compose logs -f mysql   # logs do MySQL
+docker compose down            # para os serviços (mantém os dados)
+docker compose down -v         # para os serviços e apaga o volume do banco
 ```
 
-### Opção 2: Execução Local (Desenvolvimento)
+### 2. Iniciar o Backend localmente
 
-1. **Suba apenas o banco de dados MySQL via Docker:**
+Em outro terminal, a partir da raiz do repositório:
 
-   ```
-   docker compose up -d mysql
-   
-   ```
+```bash
+cd fichachef-api
+.\mvnw.cmd spring-boot:run
+```
 
-2. **Inicie o Backend (em outro terminal):**
+A API estará disponível em `http://localhost:8080` e o Swagger em `http://localhost:8080/swagger-ui.html`.
 
-   ```
-   cd fichachef-api
-   ./mvnw spring-boot:run
-   
-   ```
+### 3. Iniciar o Frontend localmente
 
-3. **Inicie o Frontend (em outro terminal):**
+Em outro terminal, a partir da raiz do repositório:
 
-   ```
-   cd frontend
-   npm install
-   npm start
-   
-   ```
+```bash
+cd frontend
+npm install
+npm start
+```
+
+A aplicação web estará disponível em `http://localhost:4200`.
