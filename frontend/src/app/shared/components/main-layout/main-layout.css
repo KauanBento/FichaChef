@@ -18,7 +18,12 @@
 }
 
 @media (max-width: 768px) {
+  .layout-container {
+    flex-direction: column;
+  }
+
   .main-content {
+    margin-left: 0;
     padding: var(--page-padding-y-sm) var(--page-padding-x-sm);
   }
 }
