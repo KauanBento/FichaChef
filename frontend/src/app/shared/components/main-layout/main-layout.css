@@ -1,11 +1,24 @@
 .layout-container {
   display: flex;
   min-height: 100vh;
-  background-color: #f8fafc;
+  background-color: var(--color-bg-page);
 }
 
 .main-content {
   flex: 1;
-  margin-left: 240px;
-  padding: 32px 40px;
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  padding: var(--page-padding-y-lg) var(--page-padding-x-lg);
+}
+
+@media (max-width: 1200px) {
+  .main-content {
+    padding: var(--page-padding-y-lg) var(--page-padding-x-md);
+  }
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    padding: var(--page-padding-y-sm) var(--page-padding-x-sm);
+  }
 }

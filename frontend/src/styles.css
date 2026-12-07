@@ -1,1 +1,16 @@
-/* You can add global styles to this file, and also import other style files */
+/* ==========================================================================
+   FichaChef — Ponto de Entrada de Estilos Globais
+   Ordem obrigatória:
+   1. Fonte externa (DM Sans, conforme README-UI.md)
+   2. Tokens de design (:root)
+   3. Reset moderno e estilos base globais
+   ========================================================================== */
+
+/* Fonte DM Sans (pesos 400, 500, 600 e 700 definidos no guia visual) */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+/* 1. Variáveis globais (cores, tipografia, espaçamentos, bordas e sombras) */
+@import './styles/tokens.css';
+
+/* 2. Reset moderno, padrões de tipografia e foco acessível */
+@import './styles/base.css';
