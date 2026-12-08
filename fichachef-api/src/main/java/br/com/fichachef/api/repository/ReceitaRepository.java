@@ -11,7 +11,12 @@ import java.util.Optional;
 @Repository
 public interface ReceitaRepository extends JpaRepository<Receita, Long> {
 
+    // Lista todas as receitas ordenadas de A a Z já trazendo itens e ingredientes (evita N+1)
+    @EntityGraph(attributePaths = {"itens", "itens.ingrediente"})
+    List<Receita> findAllByOrderByNomeAsc();
+
     // Filtra receitas pelo nome na barra de pesquisa do Cardápio e ordena de A a Z
+    @EntityGraph(attributePaths = {"itens", "itens.ingrediente"})
     List<Receita> findByNomeContainingIgnoreCaseOrderByNomeAsc(String nome);
 
     // @EntityGraph instrui o JPA a trazer a receita, seus itens e os ingredientes em uma única consulta SQL,

@@ -8,9 +8,12 @@ import java.util.List;
 
 @Repository
 public interface IngredienteRepository extends JpaRepository<Ingrediente, Long> {
+
     boolean existsByNomeIgnoreCase(String nome);
 
     boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id);
+
+    List<Ingrediente> findAllByOrderByNomeAsc();
 
     List<Ingrediente> findByNomeContainingIgnoreCaseOrderByNomeAsc(String nome);
 }
