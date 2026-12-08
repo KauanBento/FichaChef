@@ -26,7 +26,6 @@ CREATE TABLE receitas (
     criado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     atualizado_em DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT pk_receitas PRIMARY KEY (id),
-    CONSTRAINT uk_receitas_nome UNIQUE (nome),
     CONSTRAINT chk_receitas_preco_positivo CHECK (preco_venda > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
