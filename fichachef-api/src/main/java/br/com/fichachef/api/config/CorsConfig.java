@@ -5,7 +5,9 @@ import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
- * Libera requisições cross-origin do frontend Angular em desenvolvimento (http://localhost:4200).
+ * Configuração global de CORS (Cross-Origin Resource Sharing).
+ * Permite que o frontend Angular (rodando em http://localhost:4200) consuma
+ * os endpoints REST da API (/api/**) sem ser bloqueado pela política de mesma origem do navegador.
  */
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
@@ -15,6 +17,7 @@ public class CorsConfig implements WebMvcConfigurer {
         registry.addMapping("/api/**")
                 .allowedOrigins("http://localhost:4200")
                 .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                .allowedHeaders("*");
+                .allowedHeaders("*")
+                .allowCredentials(true);
     }
 }
