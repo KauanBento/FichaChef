@@ -9,6 +9,7 @@ import br.com.fichachef.api.exception.ConflitoDadosException;
 import br.com.fichachef.api.exception.RecursoNaoEncontradoException;
 import br.com.fichachef.api.exception.RegraNegocioException;
 import br.com.fichachef.api.repository.IngredienteRepository;
+import br.com.fichachef.api.repository.ItemReceitaRepository;
 import br.com.fichachef.api.repository.MovimentacaoEstoqueRepository;
 import br.com.fichachef.api.repository.ReceitaRepository;
 import br.com.fichachef.model.Ingrediente;
@@ -30,15 +31,18 @@ public class ReceitaService {
 
     private final ReceitaRepository receitaRepository;
     private final IngredienteRepository ingredienteRepository;
+    private final ItemReceitaRepository itemReceitaRepository;
     private final MovimentacaoEstoqueRepository movimentacaoEstoqueRepository;
 
     public ReceitaService(
             ReceitaRepository receitaRepository,
             IngredienteRepository ingredienteRepository,
+            ItemReceitaRepository itemReceitaRepository,
             MovimentacaoEstoqueRepository movimentacaoEstoqueRepository
     ) {
         this.receitaRepository = receitaRepository;
         this.ingredienteRepository = ingredienteRepository;
+        this.itemReceitaRepository = itemReceitaRepository;
         this.movimentacaoEstoqueRepository = movimentacaoEstoqueRepository;
     }
 
@@ -70,14 +74,21 @@ public class ReceitaService {
     }
 
     /**
-     * Cadastra uma nova receita e sua composição de ingredientes dentro de uma única transação.
+     * Cadastra uma nova receita garantindo unicidade do nome e ausência de insumos repetidos.
      */
     @Transactional
     public ReceitaDetalheResponseDTO cadastrar(ReceitaRequestDTO dto) {
+        String nomeNormalizado = dto.nome().trim();
+        if (receitaRepository.existsByNomeIgnoreCase(nomeNormalizado)) {
+            throw new ConflitoDadosException(
+                    "Já existe uma receita cadastrada com o nome \"" + nomeNormalizado + "\"."
+            );
+        }
+
         validarDuplicidadeDeIngredientes(dto.itens());
 
         Receita receita = new Receita();
-        receita.setNome(dto.nome().trim());
+        receita.setNome(nomeNormalizado);
         receita.setModoPreparo(dto.modoPreparo().trim());
         receita.setPrecoVenda(dto.precoVenda());
 
@@ -88,16 +99,23 @@ public class ReceitaService {
     }
 
     /**
-     * Atualiza dados e composição da receita.
+     * Atualiza dados e composição da receita validando unicidade de nome e insumos.
      * O flush() após limpar os itens antigos garante que o Hibernate execute os DELETEs antes
      * dos novos INSERTs, evitando colisão com a constraint uk_itens_receita_receita_ingrediente.
      */
     @Transactional
     public ReceitaDetalheResponseDTO atualizar(Long id, ReceitaRequestDTO dto) {
+        String nomeNormalizado = dto.nome().trim();
         validarDuplicidadeDeIngredientes(dto.itens());
 
         Receita receita = buscarReceitaComItensPorId(id);
-        receita.setNome(dto.nome().trim());
+        if (receitaRepository.existsByNomeIgnoreCaseAndIdNot(nomeNormalizado, id)) {
+            throw new ConflitoDadosException(
+                    "Já existe outra receita cadastrada com o nome \"" + nomeNormalizado + "\"."
+            );
+        }
+
+        receita.setNome(nomeNormalizado);
         receita.setModoPreparo(dto.modoPreparo().trim());
         receita.setPrecoVenda(dto.precoVenda());
 
@@ -106,7 +124,7 @@ public class ReceitaService {
 
         adicionarItensNaReceita(receita, dto.itens());
 
-        Receita atualizada = receitaRepository.save(receita);
+        Receita atualizada = receitaRepository.saveAndFlush(receita);
         return ReceitaDetalheResponseDTO.fromEntity(atualizada);
     }
 
@@ -124,12 +142,25 @@ public class ReceitaService {
     }
 
     /**
-     * Executa o preparo de N porções de um prato em transação atômica ("tudo ou nada"):
-     * Etapa 1 valida todos os insumos antes de qualquer escrita;
-     * Etapa 2 desconta os saldos e grava a trilha de auditoria em movimentacoes_estoque.
+     * Executa o preparo de N porções de um prato em transação atômica ("tudo ou nada")
+     * protegida contra concorrência via lock pessimista (SELECT ... FOR UPDATE em ordem de ID):
+     * - Etapa 0: bloqueia os ingredientes envolvidos antes de carregar seus saldos no contexto JPA;
+     * - Etapa 1: pré-valida todos os insumos sem gravar nenhuma alteração em caso de falta;
+     * - Etapa 2: desconta os saldos e grava a trilha de auditoria em movimentacoes_estoque.
      */
     @Transactional
     public ReceitaDetalheResponseDTO prepararPrato(Long receitaId, PrepararPratoRequestDTO dto) {
+        if (!receitaRepository.existsById(receitaId)) {
+            throw new RecursoNaoEncontradoException("Receita não encontrada com o ID " + receitaId + ".");
+        }
+
+        // Etapa 0: adquire lock pessimista nos ingredientes em ordem determinística de ID (evita deadlocks e lost updates)
+        List<Long> ingredienteIds = itemReceitaRepository
+                .findIngredienteIdsByReceitaIdOrderByIngredienteIdAsc(receitaId);
+        if (!ingredienteIds.isEmpty()) {
+            ingredienteRepository.findAllByIdInForUpdate(ingredienteIds);
+        }
+
         Receita receita = buscarReceitaComItensPorId(receitaId);
 
         if (receita.getItens().isEmpty()) {

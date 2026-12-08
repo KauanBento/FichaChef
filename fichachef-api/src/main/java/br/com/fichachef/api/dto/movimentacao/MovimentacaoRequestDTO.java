@@ -1,6 +1,7 @@
 package br.com.fichachef.api.dto.movimentacao;
 
 import br.com.fichachef.model.enums.TipoMovimentacao;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -18,6 +19,7 @@ public record MovimentacaoRequestDTO(
         TipoMovimentacao tipo,
 
         @NotNull(message = "A quantidade é obrigatória.")
+        @Digits(integer = 9, fraction = 3, message = "A quantidade deve ter no máximo 9 dígitos inteiros e 3 casas decimais.")
         BigDecimal quantidade,
 
         @Size(max = 255, message = "A observação deve ter no máximo 255 caracteres.")

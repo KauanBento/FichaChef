@@ -2,6 +2,7 @@ package br.com.fichachef.api.dto.receita;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -23,6 +24,7 @@ public record ReceitaRequestDTO(
 
         @NotNull(message = "O preço de venda é obrigatório.")
         @DecimalMin(value = "0.01", message = "O preço de venda deve ser maior que zero.")
+        @Digits(integer = 8, fraction = 2, message = "O preço de venda deve ter no máximo 8 dígitos inteiros e 2 casas decimais.")
         BigDecimal precoVenda,
 
         @NotEmpty(message = "A receita deve conter pelo menos um ingrediente.")

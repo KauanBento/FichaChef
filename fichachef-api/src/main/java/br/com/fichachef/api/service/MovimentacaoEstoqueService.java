@@ -55,7 +55,8 @@ public class MovimentacaoEstoqueService {
             );
         }
 
-        Ingrediente ingrediente = ingredienteRepository.findById(dto.ingredienteId())
+        // Adquire lock pessimista (SELECT ... FOR UPDATE) para evitar lost update com movimentações ou preparos simultâneos
+        Ingrediente ingrediente = ingredienteRepository.findByIdForUpdate(dto.ingredienteId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Ingrediente não encontrado com o ID " + dto.ingredienteId() + "."
                 ));

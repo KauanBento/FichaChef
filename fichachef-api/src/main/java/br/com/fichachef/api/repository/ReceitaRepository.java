@@ -11,6 +11,10 @@ import java.util.Optional;
 @Repository
 public interface ReceitaRepository extends JpaRepository<Receita, Long> {
 
+    boolean existsByNomeIgnoreCase(String nome);
+
+    boolean existsByNomeIgnoreCaseAndIdNot(String nome, Long id);
+
     // Lista todas as receitas ordenadas de A a Z já trazendo itens e ingredientes (evita N+1)
     @EntityGraph(attributePaths = {"itens", "itens.ingrediente"})
     List<Receita> findAllByOrderByNomeAsc();

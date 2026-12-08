@@ -17,7 +17,7 @@ public class Receita {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 150)
+    @Column(nullable = false, unique = true, length = 150)
     private String nome;
 
     // columnDefinition = "TEXT" é obrigatório para o ddl-auto=validate aceitar a coluna TEXT do MySQL
