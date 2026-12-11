@@ -1,1 +1,346 @@
-<p>ingredientes-list works!</p>
+<section class="ingredientes-page">
+  <nav class="breadcrumbs" aria-label="Caminho de navegação">
+    <span>Minha cozinha</span>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+    <span aria-current="page">Ingredientes</span>
+  </nav>
+
+  <header class="page-header">
+    <div class="header-copy">
+      <div class="title-line">
+        <h1>Ingredientes e Estoque</h1>
+        <span class="total-badge">{{ totalIngredientes() }} ingredientes</span>
+      </div>
+      <p>Cuide dos seus ingredientes. O sabor começa com um estoque em dia.</p>
+    </div>
+    <button type="button" class="btn-primary" (click)="abrirCadastro()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+      Cadastrar Ingrediente
+    </button>
+  </header>
+
+  <section class="summary-grid" aria-label="Resumo de ingredientes e estoque">
+    <article class="summary-card">
+      <div class="summary-top">
+        <span>Total de<br />ingredientes</span>
+        <span class="summary-icon summary-icon-primary" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+            <path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9" />
+          </svg>
+        </span>
+      </div>
+      <strong>{{ totalIngredientes().toString().padStart(2, '0') }}</strong>
+      <p>A base de cada receita da casa</p>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-top">
+        <span>Estoque em dia</span>
+        <span class="summary-icon summary-icon-success" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="m5 12 4 4L19 6" />
+          </svg>
+        </span>
+      </div>
+      <strong>{{ totalEstoqueEmDia().toString().padStart(2, '0') }}</strong>
+      <p>Ingredientes acima do estoque mínimo</p>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-top">
+        <span>Precisam de reposição</span>
+        <span class="summary-icon summary-icon-warning" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+            <path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9" />
+          </svg>
+        </span>
+      </div>
+      <strong>{{ totalEstoqueBaixo().toString().padStart(2, '0') }}</strong>
+      <p>Fique de olho para não faltar</p>
+    </article>
+  </section>
+
+  @if (erro()) {
+    <div class="error-banner" role="alert">
+      <span>{{ erro() }}</span>
+      <button type="button" class="btn-secondary" (click)="carregarIngredientes()">
+        Tentar novamente
+      </button>
+    </div>
+  }
+
+  <section class="table-card" aria-labelledby="ingredients-table-title">
+    <header class="table-header">
+      <div>
+        <h2 id="ingredients-table-title">Seus ingredientes</h2>
+        <p>Tudo o que sua cozinha precisa, na medida certa.</p>
+      </div>
+      @if (totalEstoqueBaixo() > 0) {
+        <span class="low-stock-summary">
+          <span aria-hidden="true"></span>
+          {{ totalEstoqueBaixo() }}
+          {{ totalEstoqueBaixo() === 1 ? 'item com estoque baixo' : 'itens com estoque baixo' }}
+        </span>
+      }
+    </header>
+
+    <div class="table-toolbar">
+      <label class="search-field">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
+        <input
+          type="search"
+          placeholder="Buscar ingrediente por nome ou ID..."
+          aria-label="Buscar ingrediente por nome ou ID"
+          [value]="termoBusca()"
+          (input)="onBuscar($event)"
+        />
+        @if (termoBusca()) {
+          <button type="button" class="clear-search" aria-label="Limpar busca" (click)="limparBusca()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        }
+      </label>
+
+      <label class="filter-field">
+        <span class="visually-hidden">Filtrar ingredientes por estoque</span>
+        <select [value]="filtroEstoque()" (change)="onFiltrar($event)">
+          <option value="todos">Todos os ingredientes</option>
+          <option value="em-dia">Estoque em dia</option>
+          <option value="baixo">Estoque baixo</option>
+        </select>
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m7 10 5 5 5-5" />
+        </svg>
+      </label>
+    </div>
+
+    @if (carregando()) {
+      <div class="skeleton-list" aria-busy="true" aria-label="Carregando ingredientes">
+        @for (linha of skeletonLinhas; track linha) {
+          <div class="skeleton-row">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        }
+      </div>
+    } @else if (!erro() && ingredientes().length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+            <path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9" />
+          </svg>
+        </span>
+        <h3>Nenhum ingrediente cadastrado</h3>
+        <p>Cadastre seus ingredientes para acompanhar as quantidades e o estoque da cozinha.</p>
+        <button type="button" class="btn-primary" (click)="abrirCadastro()">
+          Cadastrar primeiro ingrediente
+        </button>
+      </div>
+    } @else if (!erro()) {
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Nome do ingrediente</th>
+              <th scope="col">Unidade de medida</th>
+              <th scope="col">Quantidade em estoque</th>
+              <th scope="col">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (ingrediente of ingredientesFiltrados(); track ingrediente.id) {
+              <tr>
+                <td class="ingredient-id">#{{ formatarId(ingrediente.id) }}</td>
+                <td>
+                  <div class="ingredient-name">
+                    <span
+                      class="ingredient-icon"
+                      [class.ingredient-icon-unit]="ingrediente.unidadeMedida === 'UN'"
+                      aria-hidden="true"
+                    >
+                      @if (ingrediente.unidadeMedida === 'UN') {
+                        <svg viewBox="0 0 24 24">
+                          <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+                          <path d="m3 8 9 5 9-5M3 8v9l9 5 9-5V8M12 13v9" />
+                        </svg>
+                      } @else {
+                        <svg viewBox="0 0 24 24">
+                          <path d="M20.2 3.8c-5.8-.7-10.4.4-13.2 3.2-3.1 3.1-3.3 7.6-.6 10.3s7.2 2.5 10.3-.6c2.8-2.8 3.9-7.4 3.2-13.2Z" />
+                          <path d="M4 21c2-5 5-8 10-11" />
+                        </svg>
+                      }
+                    </span>
+                    <strong>{{ ingrediente.nome }}</strong>
+                  </div>
+                </td>
+                <td><span class="unit-badge">{{ ingrediente.unidadeMedida }}</span></td>
+                <td>
+                  <div class="stock-cell">
+                    <span [class.stock-low]="ingrediente.estoqueBaixo">
+                      {{ formatarQuantidade(ingrediente.saldoEstoque, ingrediente.unidadeMedida) }}
+                    </span>
+                    @if (ingrediente.estoqueBaixo) {
+                      <span class="status-badge">
+                        <span aria-hidden="true"></span>
+                        Estoque baixo
+                      </span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <div class="row-actions">
+                    <button
+                      type="button"
+                      class="icon-button"
+                      [attr.aria-label]="'Editar ' + ingrediente.nome"
+                      title="Editar ingrediente"
+                      (click)="abrirEdicao(ingrediente)"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 20h9" />
+                        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      class="icon-button icon-button-danger"
+                      [attr.aria-label]="'Excluir ' + ingrediente.nome"
+                      title="Excluir ingrediente"
+                      [disabled]="excluindoId() === ingrediente.id"
+                      (click)="onExcluir(ingrediente)"
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 6h18M8 6V4h8v2m-11 0 1 15h12l1-15M10 11v6m4-6v6" />
+                      </svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">
+                  <div class="empty-search">
+                    <p>Nenhum ingrediente corresponde à busca ou ao filtro selecionado.</p>
+                    <button type="button" class="btn-secondary" (click)="limparBusca(); filtroEstoque.set('todos')">
+                      Limpar filtros
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <footer class="table-footer">
+        Mostrando <strong>{{ ingredientesFiltrados().length }}</strong> de
+        <strong>{{ totalIngredientes() }}</strong> ingredientes
+      </footer>
+    }
+  </section>
+
+  @if (modalAberto()) {
+    <div class="modal-backdrop" (click)="fecharModal()" (keydown.escape)="fecharModal()">
+      <section
+        class="ingredient-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ingredient-dialog-title"
+        (click)="$event.stopPropagation()"
+      >
+        <header class="dialog-header">
+          <div>
+            <span class="dialog-eyebrow">{{ ingredienteEditando() ? 'CATÁLOGO' : 'NOVO ITEM' }}</span>
+            <h2 id="ingredient-dialog-title">
+              {{ ingredienteEditando() ? 'Editar ingrediente' : 'Cadastrar ingrediente' }}
+            </h2>
+            <p>Informe os dados para manter o estoque da cozinha organizado.</p>
+          </div>
+          <button type="button" class="icon-button" aria-label="Fechar" (click)="fecharModal()">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m18 6-12 12M6 6l12 12" />
+            </svg>
+          </button>
+        </header>
+
+        <form (submit)="salvar($event)">
+          <label class="form-field">
+            <span>Nome do ingrediente <b>*</b></span>
+            <input
+              name="nome"
+              type="text"
+              maxlength="120"
+              required
+              placeholder="Ex.: Pão de Brioche"
+              [value]="ingredienteEditando()?.nome ?? ''"
+            />
+          </label>
+
+          <div class="form-grid">
+            <label class="form-field">
+              <span>Unidade de medida <b>*</b></span>
+              <select
+                name="unidadeMedida"
+                required
+                [value]="ingredienteEditando()?.unidadeMedida ?? 'UN'"
+              >
+                @for (unidade of unidadesMedida; track unidade) {
+                  <option [value]="unidade">{{ unidade }}</option>
+                }
+              </select>
+            </label>
+            <label class="form-field">
+              <span>Estoque mínimo <b>*</b></span>
+              <input
+                name="estoqueMinimo"
+                type="number"
+                min="0"
+                step="0.001"
+                required
+                [value]="ingredienteEditando()?.estoqueMinimo ?? 0"
+              />
+            </label>
+          </div>
+
+          @if (ingredienteEditando(); as editando) {
+            <div class="current-stock">
+              <span>Saldo atual em estoque</span>
+              <strong>{{ formatarQuantidade(editando.saldoEstoque, editando.unidadeMedida) }}</strong>
+              <small>O saldo é alterado por movimentações de estoque.</small>
+            </div>
+          } @else {
+            <label class="form-field">
+              <span>Saldo inicial <small>(opcional)</small></span>
+              <input name="saldoInicial" type="number" min="0" step="0.001" value="0" />
+              <small>Uma entrada de estoque será registrada se o saldo for maior que zero.</small>
+            </label>
+          }
+
+          @if (erroFormulario()) {
+            <p class="form-error" role="alert">{{ erroFormulario() }}</p>
+          }
+
+          <footer class="dialog-actions">
+            <button type="button" class="btn-secondary" [disabled]="salvando()" (click)="fecharModal()">
+              Cancelar
+            </button>
+            <button type="submit" class="btn-primary" [disabled]="salvando()">
+              {{ salvando() ? 'Salvando...' : ingredienteEditando() ? 'Salvar alterações' : 'Salvar ingrediente' }}
+            </button>
+          </footer>
+        </form>
+      </section>
+    </div>
+  }
+</section>
