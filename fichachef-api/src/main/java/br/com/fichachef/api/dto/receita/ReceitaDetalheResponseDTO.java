@@ -25,7 +25,7 @@ public record ReceitaDetalheResponseDTO(
                 .toList();
 
         boolean disponivel = !itensDetalhados.isEmpty()
-                && itensDetalhados.stream().allMatch(ItemReceitaDetalheResponseDTO::disponivel);
+                && itensDetalhados.stream().allMatch(item -> item != null && item.disponivel());
 
         return new ReceitaDetalheResponseDTO(
                 receita.getId(),
