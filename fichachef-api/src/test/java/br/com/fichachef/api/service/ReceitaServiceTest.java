@@ -198,6 +198,20 @@ class ReceitaServiceTest {
     }
 
     @Test
+    void excluirDeveDesvincularMovimentacoesAntesDeRemoverReceita() {
+        Receita receita = new Receita();
+        receita.setId(10L);
+        when(receitaRepository.existsById(10L)).thenReturn(true);
+        when(receitaRepository.findById(10L)).thenReturn(Optional.of(receita));
+
+        receitaService.excluir(10L);
+
+        verify(movimentacaoEstoqueRepository).desvincularReceita(10L);
+        verify(receitaRepository).delete(receita);
+        verify(receitaRepository).flush();
+    }
+
+    @Test
     void prepararPratoInexistenteDeveLancarRecursoNaoEncontrado() {
         when(receitaRepository.existsById(999L)).thenReturn(false);
 
