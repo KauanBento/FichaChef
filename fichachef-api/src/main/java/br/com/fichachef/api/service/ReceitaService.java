@@ -134,11 +134,18 @@ public class ReceitaService {
      */
     @Transactional
     public void excluir(Long id) {
+        if (!receitaRepository.existsById(id)) {
+            throw new RecursoNaoEncontradoException(
+                    "Receita não encontrada com o ID " + id + "."
+            );
+        }
+        movimentacaoEstoqueRepository.desvincularReceita(id);
         Receita receita = receitaRepository.findById(id)
                 .orElseThrow(() -> new RecursoNaoEncontradoException(
                         "Receita não encontrada com o ID " + id + "."
                 ));
         receitaRepository.delete(receita);
+        receitaRepository.flush();
     }
 
     /**

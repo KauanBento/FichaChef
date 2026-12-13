@@ -4,6 +4,9 @@ import br.com.fichachef.model.MovimentacaoEstoque;
 import br.com.fichachef.model.enums.TipoMovimentacao;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -29,4 +32,9 @@ public interface MovimentacaoEstoqueRepository extends JpaRepository<Movimentaca
     // Lista as movimentações geradas pelo preparo de uma receita específica
     @EntityGraph(attributePaths = {"ingrediente", "receita"})
     List<MovimentacaoEstoque> findByReceitaIdOrderByDataMovimentacaoDesc(Long receitaId);
+
+    // Desvincula a receita das movimentações antes da exclusão, preservando o histórico no banco e no contexto JPA
+    @Modifying(clearAutomatically = true, flushAutomatically = true)
+    @Query("UPDATE MovimentacaoEstoque m SET m.receita = null WHERE m.receita.id = :receitaId")
+    void desvincularReceita(@Param("receitaId") Long receitaId);
 }
