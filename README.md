@@ -125,6 +125,8 @@ cd fichachef-api
 * **API REST:** `http://localhost:8080`
 * **Swagger UI:** `http://localhost:8080/swagger-ui.html`
 
+> **Carga inicial automática (`DataSeeder`):** na primeira execução com o banco vazio, a API popula automaticamente 15 ingredientes, 5 receitas e movimentações iniciais de demonstração. Em reinicializações seguintes nenhum dado é duplicado (e o seed pode ser desativado com `APP_SEED_ENABLED=false`).
+
 ### 3. Iniciar o Frontend localmente
 
 ```bash
