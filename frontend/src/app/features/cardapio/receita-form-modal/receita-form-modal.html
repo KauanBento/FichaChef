@@ -104,6 +104,7 @@
                   @for (ing of ingredientesCatalogo(); track ing.id) {
                     <option
                       [value]="ing.id"
+                      [selected]="linha.ingredienteId === ing.id"
                       [disabled]="ingredienteJaUsadoEmOutraLinha(linha.chave, ing.id)"
                     >
                       {{ ing.nome }} ({{ formatarQuantidade(ing.saldoEstoque, ing.unidadeMedida) }})

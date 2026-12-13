@@ -86,7 +86,7 @@ public class MovimentacaoEstoqueService {
                 : null;
         movimentacao.setObservacao(observacaoNormalizada);
 
-        MovimentacaoEstoque salva = movimentacaoEstoqueRepository.save(movimentacao);
+        MovimentacaoEstoque salva = movimentacaoEstoqueRepository.saveAndFlush(movimentacao);
         return MovimentacaoResponseDTO.fromEntity(salva);
     }
 

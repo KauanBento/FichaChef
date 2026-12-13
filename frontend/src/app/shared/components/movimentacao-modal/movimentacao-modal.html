@@ -16,7 +16,7 @@
         (change)="onSelecionarIngrediente($event)"
       >
         @for (item of ingredientes(); track item.id) {
-          <option [value]="item.id">
+          <option [value]="item.id" [selected]="ingredienteId() === item.id">
             {{ item.nome }} ({{ formatarQuantidade(item.saldoEstoque, item.unidadeMedida) }})
           </option>
         }
@@ -28,6 +28,8 @@
       <div class="tipo-selector" role="radiogroup" aria-label="Tipo de movimentação">
         <button
           type="button"
+          role="radio"
+          [attr.aria-checked]="tipo() === 'ENTRADA'"
           class="tipo-option"
           [class.active-entrada]="tipo() === 'ENTRADA'"
           (click)="onSelecionarTipo('ENTRADA')"
@@ -37,6 +39,8 @@
         </button>
         <button
           type="button"
+          role="radio"
+          [attr.aria-checked]="tipo() === 'SAIDA'"
           class="tipo-option"
           [class.active-saida]="tipo() === 'SAIDA'"
           (click)="onSelecionarTipo('SAIDA')"
@@ -46,6 +50,8 @@
         </button>
         <button
           type="button"
+          role="radio"
+          [attr.aria-checked]="tipo() === 'AJUSTE'"
           class="tipo-option"
           [class.active-ajuste]="tipo() === 'AJUSTE'"
           (click)="onSelecionarTipo('AJUSTE')"
@@ -109,8 +115,8 @@
         <div>
           <span>Saldo previsto</span>
           <strong class="fc-tabular">
-            @if (saldoPrevisto(); as previsto) {
-              {{ formatarQuantidade(previsto, ing.unidadeMedida) }}
+            @if (saldoPrevisto() !== null) {
+              {{ formatarQuantidade(saldoPrevisto()!, ing.unidadeMedida) }}
             } @else {
               {{ formatarQuantidade(ing.saldoEstoque, ing.unidadeMedida) }}
             }

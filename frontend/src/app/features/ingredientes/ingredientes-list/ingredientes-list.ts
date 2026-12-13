@@ -202,10 +202,12 @@ export class IngredientesList implements OnInit {
       return;
     }
 
+    const ingredienteAtual = this.ingredienteEditando();
     const campos = new FormData(form);
     const nome = String(campos.get('nome') ?? '').trim();
     const unidade = campos.get('unidadeMedida');
-    const saldo = Number(campos.get('saldoInicial'));
+    const saldoBruto = String(campos.get('saldoInicial') ?? '').trim();
+    const saldo = ingredienteAtual ? 0 : saldoBruto === '' ? 0 : Number(saldoBruto);
     const estoqueMinimo = Number(campos.get('estoqueMinimo'));
 
     if (
@@ -221,7 +223,6 @@ export class IngredientesList implements OnInit {
       return;
     }
 
-    const ingredienteAtual = this.ingredienteEditando();
     const dados: IngredienteRequest = {
       nome,
       unidadeMedida: unidade as UnidadeMedida,

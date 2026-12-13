@@ -325,7 +325,12 @@
               [value]="ingredienteEditando()?.unidadeMedida ?? 'UN'"
             >
               @for (unidade of unidadesMedida; track unidade) {
-                <option [value]="unidade">{{ unidade }}</option>
+                <option
+                  [value]="unidade"
+                  [selected]="(ingredienteEditando()?.unidadeMedida ?? 'UN') === unidade"
+                >
+                  {{ unidade }}
+                </option>
               }
             </select>
           </label>

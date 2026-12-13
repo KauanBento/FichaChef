@@ -82,7 +82,7 @@ public class IngredienteService {
         ingrediente.setSaldoEstoque(saldoInicial);
         ingrediente.setEstoqueMinimo(dto.estoqueMinimo());
 
-        Ingrediente salvo = ingredienteRepository.save(ingrediente);
+        Ingrediente salvo = ingredienteRepository.saveAndFlush(ingrediente);
 
         // Registra a entrada inicial apenas quando o saldo inicial for estritamente maior que zero
         // (respeita a constraint chk_movimentacoes_quantidade do MySQL)

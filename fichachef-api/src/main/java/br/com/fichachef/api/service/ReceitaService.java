@@ -94,7 +94,7 @@ public class ReceitaService {
 
         adicionarItensNaReceita(receita, dto.itens());
 
-        Receita salva = receitaRepository.save(receita);
+        Receita salva = receitaRepository.saveAndFlush(receita);
         return ReceitaDetalheResponseDTO.fromEntity(salva);
     }
 

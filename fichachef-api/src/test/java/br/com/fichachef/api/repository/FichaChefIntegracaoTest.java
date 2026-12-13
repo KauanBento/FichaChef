@@ -27,6 +27,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -76,6 +77,8 @@ class FichaChefIntegracaoTest {
                 )
         ));
         assertTrue(burger.disponivelParaPreparo());
+        assertNotNull(burger.criadoEm());
+        assertTrue(burger.itens().stream().allMatch(item -> item.itemId() != null));
 
         // 3. Atualiza a receita reutilizando o mesmo ingrediente (testa flush antes dos INSERTs na uk composta)
         ReceitaDetalheResponseDTO burgerAtualizado = receitaService.atualizar(burger.id(), new ReceitaRequestDTO(
@@ -109,10 +112,11 @@ class FichaChefIntegracaoTest {
                 ingredienteRepository.findById(pao.id()).orElseThrow().getSaldoEstoque()
         ));
 
-        // 7. Registra ajuste negativo válido e entrada manual
-        movimentacaoService.registrarMovimentacao(new MovimentacaoRequestDTO(
+        // 7. Registra ajuste negativo válido e valida preenchimento imediato de dataMovimentacao
+        MovimentacaoResponseDTO ajuste = movimentacaoService.registrarMovimentacao(new MovimentacaoRequestDTO(
                 pao.id(), TipoMovimentacao.AJUSTE, new BigDecimal("-1.000"), "Pão danificado"
         ));
+        assertNotNull(ajuste.dataMovimentacao());
         assertEquals(0, new BigDecimal("2.000").compareTo(
                 ingredienteRepository.findById(pao.id()).orElseThrow().getSaldoEstoque()
         ));

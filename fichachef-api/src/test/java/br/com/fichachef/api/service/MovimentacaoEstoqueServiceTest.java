@@ -96,7 +96,7 @@ class MovimentacaoEstoqueServiceTest {
         );
 
         when(ingredienteRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(carne));
-        when(movimentacaoEstoqueRepository.save(any(MovimentacaoEstoque.class)))
+        when(movimentacaoEstoqueRepository.saveAndFlush(any(MovimentacaoEstoque.class)))
                 .thenAnswer(inv -> inv.getArgument(0));
 
         MovimentacaoResponseDTO resposta = movimentacaoEstoqueService.registrarMovimentacao(dto);
@@ -136,7 +136,7 @@ class MovimentacaoEstoqueServiceTest {
         );
 
         when(ingredienteRepository.findByIdForUpdate(2L)).thenReturn(Optional.of(carne));
-        when(movimentacaoEstoqueRepository.save(any(MovimentacaoEstoque.class)))
+        when(movimentacaoEstoqueRepository.saveAndFlush(any(MovimentacaoEstoque.class)))
                 .thenAnswer(inv -> inv.getArgument(0));
 
         MovimentacaoResponseDTO resposta = movimentacaoEstoqueService.registrarMovimentacao(dto);

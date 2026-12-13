@@ -98,7 +98,7 @@ class IngredienteServiceTest {
         );
 
         when(ingredienteRepository.existsByNomeIgnoreCase("Pão de Brioche")).thenReturn(false);
-        when(ingredienteRepository.save(any(Ingrediente.class))).thenAnswer(inv -> {
+        when(ingredienteRepository.saveAndFlush(any(Ingrediente.class))).thenAnswer(inv -> {
             Ingrediente entidade = inv.getArgument(0);
             entidade.setId(1L);
             return entidade;
@@ -130,7 +130,7 @@ class IngredienteServiceTest {
         );
 
         when(ingredienteRepository.existsByNomeIgnoreCase("Sal")).thenReturn(false);
-        when(ingredienteRepository.save(any(Ingrediente.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(ingredienteRepository.saveAndFlush(any(Ingrediente.class))).thenAnswer(inv -> inv.getArgument(0));
 
         IngredienteResponseDTO resposta = ingredienteService.cadastrar(dto);
 

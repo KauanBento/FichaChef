@@ -4,215 +4,128 @@
 
 ## Sobre o Projeto
 
-O **FichaChef** é uma aplicação web *full stack* desenvolvida com foco em **Programação Orientada a Objetos (POO)** e arquitetura em camadas. O objetivo central do sistema é realizar o gerenciamento completo (**CRUD**) de ingredientes, receitas e controle operacional de estoque, garantindo que cada prato do restaurante possua uma **ficha técnica padronizada** (com proporções exatas e modo de preparo detalhado), preço de cardápio definido e rigorosa **integridade referencial** entre os insumos utilizados.
-
-> **Estado atual:** o esqueleto dos dois projetos (Spring Boot e Angular) e a infraestrutura Docker já estão criados. As funcionalidades de CRUD serão implementadas incrementalmente.
+O **FichaChef** é uma aplicação web *full stack* desenvolvida com foco em **Programação Orientada a Objetos (POO)** e arquitetura em camadas. O sistema realiza o gerenciamento completo (**CRUD**) de ingredientes, receitas (fichas técnicas padronizadas) e controle operacional de estoque com baixa atômica e trilha de auditoria de movimentações.
 
 ## Stack Tecnológica
 
 O repositório está organizado em formato **monorepo**, dividindo claramente as responsabilidades entre API, interface web e infraestrutura:
 
-### Backend (`fichachef-api` — pacote `br.com.fichachef.api`)
+### Backend (`fichachef-api`)
 
-* **Linguagem & Runtime:** Java 25 LTS (JVM Eclipse Temurin)
-
-* **Framework:** Spring Boot (Spring Web + Bean Validation)
-
-* **Gerenciador de Build:** Maven
-
-* **Persistência & ORM:** Spring Data JPA + Hibernate
-
-* **Banco de Dados:** MySQL 8.4 LTS
-
-* **Migrations:** Flyway (versionamento de schema SQL)
-
+* **Linguagem & Runtime:** Java 25 LTS
+* **Framework:** Spring Boot 4.2 (Spring Web + Bean Validation)
+* **Gerenciador de Build:** Maven (Maven Wrapper incluído)
+* **Persistência & ORM:** Spring Data JPA + Hibernate (`ddl-auto=validate`)
+* **Banco de Dados:** MySQL 8.4 LTS (e H2 em modo MySQL no perfil `test`)
+* **Migrations:** Flyway (`V1` e `V2`)
 * **Documentação da API:** SpringDoc OpenAPI (Swagger UI)
+* **Testes:** JUnit 5 + Mockito + MockMvc + Testes de Integração
 
-* **Testes:** JUnit 5 + Mockito + MockMvc
+### Frontend (`frontend` / `fichachef-web`)
 
-### Frontend (`fichachef-web`)
-
-* **Framework:** Angular 22 (Standalone Components)
-
+* **Framework:** Angular 22 (Standalone Components, Signals e novo control flow)
 * **Linguagem:** TypeScript
-
 * **Renderização:** CSR (*Client-Side Rendering* / SPA)
-
-* **Estilização:** CSS
-
+* **Estilização:** CSS puro com Design Tokens (`tokens.css`, `base.css` e `patterns.css`)
 * **Testes:** Vitest
-
-* **Servidor Web (Produção/Docker):** Nginx
 
 ### Infraestrutura
 
-* **Containers:** Docker & Docker Compose
+* **Containers:** Docker & Docker Compose (`mysql:8.4` + `phpmyadmin:5`)
 
 ## Estrutura do Repositório
 
-```
+```text
 FichaChef/
-├── fichachef-api/               # API REST em Java + Spring Boot (br.com.fichachef.api)
+├── fichachef-api/                           # API REST em Java 25 + Spring Boot 4.2
 │   ├── src/
-│   │   ├── main/java/br/com/fichachef/api/
-│   │   │   ├── config/          # Configurações de CORS e Swagger/OpenAPI
-│   │   │   ├── controller/      # Endpoints REST (/api/ingredientes, /api/receitas, etc.)
-│   │   │   ├── dto/             # Objetos de transferência e validações
-│   │   │   │   ├── request/
-│   │   │   │   └── response/
-│   │   │   ├── entity/          # Entidades JPA (Ingrediente, Receita, ItemReceita)
-│   │   │   ├── exception/       # Tratamento global de erros (@RestControllerAdvice)
-│   │   │   ├── mapper/          # Conversão entre entidades e DTOs
-│   │   │   ├── repository/      # Interfaces Spring Data JPA
-│   │   │   └── service/         # Regras de negócio, travas de integridade e transações
-│   │   └── main/resources/
-│   │       ├── application.properties
-│   │       └── db/migration/    # Scripts SQL versionados pelo Flyway
-│   ├── Dockerfile
+│   │   ├── main/java/br/com/fichachef/
+│   │   │   ├── api/
+│   │   │   │   ├── config/                  # CORS (parametrizável) e Swagger/OpenAPI
+│   │   │   │   ├── controller/              # /api/ingredientes, /api/receitas, /api/movimentacoes
+│   │   │   │   ├── dto/                     # DTOs agrupados por domínio (ingrediente, receita, movimentacao)
+│   │   │   │   ├── exception/               # Exceções de domínio e GlobalExceptionHandler
+│   │   │   │   ├── repository/              # Spring Data JPA + @EntityGraph + PESSIMISTIC_WRITE
+│   │   │   │   └── service/                 # Regras de negócio, travas e transações atômicas
+│   │   │   └── model/                       # Entidades JPA e enums (UnidadeMedida, TipoMovimentacao)
+│   │   ├── main/resources/
+│   │   │   ├── application.properties
+│   │   │   └── db/migration/                # V1__create_initial_schema.sql e V2__add_unique_receitas_nome.sql
+│   │   └── test/                            # Testes unitários, MockMvc e integração (H2 modo MySQL + Flyway)
 │   └── pom.xml
-├── frontend/                    # Aplicação SPA em Angular 22 + TypeScript
-│   ├── src/app/
-│   │   ├── core/                # Models (interfaces) e Services (HttpClient)
-│   │   ├── shared/              # Layout base, sidebar, modais e notificações
-│   │   └── features/            # Módulos de Cardápio, Ingredientes e Histórico
-│   ├── Dockerfile
-│   ├── nginx.conf
+├── frontend/                                # Aplicação SPA em Angular 22 + TypeScript + CSS puro
+│   ├── src/
+│   │   ├── styles/                          # tokens.css, base.css e patterns.css
+│   │   └── app/
+│   │       ├── core/                        # config, models, services (HttpClient/Toast) e utils
+│   │       ├── shared/components/           # main-layout, sidebar, page-header/footer, modais e toasts
+│   │       └── features/                    # cardapio, ingredientes e historico
 │   └── package.json
-├── docker-compose.yml           # Infraestrutura Docker (MySQL + phpMyAdmin)
-├── .env.example                 # Modelo das variáveis do Compose
-├── LICENSE                      # Licença MIT
+├── docker-compose.yml                       # Infraestrutura Docker (MySQL 8.4 + phpMyAdmin)
+├── .env.example                             # Modelo das variáveis do Compose
+├── README-UI.md                             # Guia visual / Design System da interface
 └── README.md
-
 ```
 
-## Arquitetura do Domínio
+## Arquitetura do Domínio e Endpoints Principais
 
-O modelo de dados é estruturado em módulos integrados que refletem a rotina real de uma cozinha profissional:
+1. **Ingredientes (`/api/ingredientes`):**
+   - `GET /api/ingredientes` (filtro opcional `?nome=`), `GET /api/ingredientes/{id}` (retorna também as receitas dependentes), `POST`, `PUT /{id}` e `DELETE /{id}`.
+   - **Regras:** nome único, unidade padronizada (`KG`, `G`, `L`, `ML`, `UN`), entrada automática no histórico quando cadastrado com `saldoInicial > 0` e bloqueio de exclusão se utilizado em receitas ou com histórico de movimentações.
 
-1. **Cadastro de Ingrediente (Módulo de Ingredientes):**
-   Catálogo padronizado de insumos da cozinha contendo `ID` único, `Nome`, `Unidade de Medida` padronizada (`KG`, `G`, `L`, `ML` ou `UN`) e controle de saldo em estoque.
+2. **Receitas / Cardápio (`/api/receitas`):**
+   - `GET /api/receitas` (filtro opcional `?nome=`, calcula `disponivelParaPreparo`), `GET /api/receitas/{id}` (ficha técnica completa), `POST`, `PUT /{id}`, `DELETE /{id}` e `POST /api/receitas/{id}/preparar`.
+   - **Regras:** nome único, preço positivo, mínimo de 1 ingrediente sem duplicidade na mesma receita (`uk_itens_receita_receita_ingrediente`), exclusão preservando ingredientes e histórico (`receita_id` passa a `NULL`), e preparo de porções em transação atômica protegida com `PESSIMISTIC_WRITE` ordenado por ID.
 
-2. **Cadastro de Receita (Módulo de Cardápio / Receitas):**
-   Representa o prato final servido ao cliente, armazenando `ID` único, `Nome da Receita`, `Modo de Preparo` passo a passo, `Preço de Venda` e sua composição de ingredientes.
+3. **Histórico e Movimentações (`/api/movimentacoes`):**
+   - `GET /api/movimentacoes` (filtro opcional `?ingredienteId=`) e `POST /api/movimentacoes`.
+   - **Regras:** lançamentos manuais de `ENTRADA`, `SAIDA` e `AJUSTE` (bloqueando `PREPARO` manual e saldos negativos).
 
-3. **Item da Receita (Entidade Associativa):**
-   Faz a ligação entre uma Receita e um Ingrediente existente no catálogo, registrando a `Quantidade Utilizada` exata para aquele prato.
-
-4. **Preparo e Histórico de Movimentações:**
-   Permite executar o preparo de porções de um prato descontando automaticamente os insumos do estoque de forma atômica, além de registrar entradas de compra e ajustes.
-
-## Matriz de CRUD e Regras de Negócio
-
-O sistema implementa validações tanto na interface quanto na camada de serviço e banco de dados para proteger a consistência das informações:
-
-| Operação | Módulo de Ingredientes | Módulo de Receitas | 
-| ----- | ----- | ----- | 
-| **Cadastrar (`Create`)** | Solicita nome e unidade de medida. **Regra:** Não permite nome vazio nem o cadastro de dois ingredientes com o mesmo nome. | Solicita nome, modo de preparo, preço de venda e lista de ingredientes com quantidades. **Regra:** Preço de venda deve ser maior que zero e a receita exige pelo menos 1 ingrediente com quantidade positiva. | 
-| **Listar Todos (`Read`)** | Exibe lista limpa com ID, Nome, Unidade de Medida e saldo atual de todos os insumos cadastrados. | Exibe o cardápio com ID, Nome do Prato, Preço de Venda, disponibilidade e total de ingredientes por receita. | 
-| **Buscar por ID (`Read`)** | Exibe os dados completos do insumo e a lista de receitas onde ele está sendo utilizado. | Abre a **Ficha Técnica Completa**: nome, preço de venda, modo de preparo e tabela detalhada de ingredientes com suas quantidades. | 
-| **Editar (`Update`)** | Permite corrigir nome ou unidade de medida. **Regra:** Como as receitas referenciam o ID do ingrediente, qualquer alteração reflete automaticamente em todas as fichas técnicas vinculadas. | Permite alterar nome, modo de preparo, preço de venda, além de adicionar novos ingredientes, editar quantidades ou remover itens da composição. | 
-| **Remover (`Delete`)** | Exclui o ingrediente pelo ID. **Trava de Proteção:** Verifica se alguma receita utiliza o insumo; se estiver em uso, bloqueia a exclusão e lista as receitas dependentes. | Exclui a receita pelo ID e remove seus vínculos de itens associados, mantendo todos os ingredientes intactos no catálogo. | 
-
-## Exemplo Prático de Funcionamento
-
-1. **Cadastro de Insumos no Módulo de Ingredientes:**
-
-   * `[ID 1]` **Pão de Brioche** (`UN`)
-
-   * `[ID 2]` **Carne Bovina** (`KG`)
-
-   * `[ID 3]` **Queijo Cheddar** (`KG`)
-
-2. **Criação da Ficha Técnica no Módulo de Receitas:**
-
-   * **Prato:** `X-Burger FichaChef` — **Preço de Venda:** `R$ 28,00`
-
-   * **Composição:**
-
-     * `1 UN` de Pão de Brioche
-
-     * `0,150 KG` de Carne Bovina
-
-     * `0,040 KG` de Queijo Cheddar
-
-3. **Travas de Integridade em Ação:**
-
-   * **Prevenção de Duplicidade na Receita:** Ao tentar adicionar *Queijo Cheddar* uma segunda vez na mesma receita, o sistema bloqueia a duplicidade de linha (orientando a edição da quantidade existente ou somando os valores).
-
-   * **Bloqueio de Exclusão de Insumo em Uso:** Ao tentar excluir o `[ID 2] Carne Bovina` no módulo de ingredientes, o sistema impede a operação e retorna o aviso:
-
-     > *"Não é possível excluir: ingrediente utilizado na receita X-Burger FichaChef."*
-
-## 🚀 Como Executar o Projeto
+## Como Executar o Projeto
 
 ### Pré-requisitos
 
 * [Docker](https://www.docker.com/) e **Docker Compose** instalados.
-
-* Java 25+ e Maven 3.9+ para o backend.
-
-* Node.js 24 LTS e npm para o frontend.
+* **Java 25+** (Maven Wrapper `./mvnw` já incluído).
+* **Node.js 24 LTS** e **npm**.
 
 ### 1. Subir MySQL e phpMyAdmin
 
-Na raiz do repositório (`FichaChef/`), crie o arquivo de variáveis e suba os containers:
+Na raiz do repositório (`FichaChef/`), crie o arquivo `.env` a partir do modelo e suba os containers:
 
 ```bash
 cp .env.example .env
 docker compose up -d
 ```
 
-Para parar os containers:
+Serviços disponíveis:
 
-```bash
-docker compose down
-```
-
-Após a inicialização dos containers:
-
-* **Banco de Dados (MySQL 8.4):** `localhost:3307` (Database: `fichachef_db`)
-
+* **Banco de Dados (MySQL 8.4):** `localhost:3306` (Database definido em `.env`, padrão `fichachef_db`)
 * **phpMyAdmin:** `http://localhost:8081`
 
-> A porta **3307** é usada no host para não conflitar com o MySQL do XAMPP, que ocupa a 3306.
-
-#### Acessando o banco pelo phpMyAdmin
-
-Abra `http://localhost:8081`. O container já entra como `root` (senha definida em `.env`) e mostra o banco `fichachef_db`.
+> Certifique-se de que nenhum outro serviço MySQL (como o do XAMPP) esteja ocupando a porta `3306` no host, ou ajuste `MYSQL_HOST_PORT` no `.env` e `SPRING_DATASOURCE_URL` no backend.
 
 #### Acessando o banco pelo MySQL Workbench
 
 | Campo | Valor |
-|---|---|
+| --- | --- |
 | Host | `127.0.0.1` |
-| Porta | `3307` |
-| Usuário | `fichachef` (ou `root`) |
-| Senha | `root_password` |
-| Database | `fichachef_db` |
-
-Comandos úteis:
-
-```bash
-docker compose ps              # status dos containers
-docker compose logs -f mysql   # logs do MySQL
-docker compose down            # para os serviços (mantém os dados)
-docker compose down -v         # para os serviços e apaga o volume do banco
-```
+| Porta | `3306` (ou a definida em `MYSQL_HOST_PORT` no `.env`) |
+| Usuário | definido em `MYSQL_USER` (ou `root`) |
+| Senha | definida no arquivo `.env` |
+| Database | definido em `MYSQL_DATABASE` (`fichachef_db`) |
 
 ### 2. Iniciar o Backend localmente
-
-Em outro terminal, a partir da raiz do repositório:
 
 ```bash
 cd fichachef-api
 .\mvnw.cmd spring-boot:run
 ```
 
-A API estará disponível em `http://localhost:8080` e o Swagger em `http://localhost:8080/swagger-ui.html`.
+* **API REST:** `http://localhost:8080`
+* **Swagger UI:** `http://localhost:8080/swagger-ui.html`
 
 ### 3. Iniciar o Frontend localmente
-
-Em outro terminal, a partir da raiz do repositório:
 
 ```bash
 cd frontend
@@ -220,4 +133,23 @@ npm install
 npm start
 ```
 
-A aplicação web estará disponível em `http://localhost:4200`.
+* **Aplicação Web:** `http://localhost:4200`
+
+## Como Executar os Testes
+
+### Backend (JUnit 5 + Mockito + MockMvc + Integração com H2/Flyway)
+
+Não exige MySQL rodando (usa o perfil `test` com H2 em modo MySQL):
+
+```bash
+cd fichachef-api
+.\mvnw.cmd test
+```
+
+### Frontend (Vitest + Build de Produção Angular)
+
+```bash
+cd frontend
+npm test -- --watch=false
+npm run build
+```

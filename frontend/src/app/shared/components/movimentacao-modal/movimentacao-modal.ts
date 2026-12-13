@@ -59,11 +59,11 @@ export class MovimentacaoModal implements OnInit {
 
     switch (this.tipo()) {
       case 'ENTRADA':
-        return ingrediente.saldoEstoque + valor;
+        return Number((ingrediente.saldoEstoque + valor).toFixed(3));
       case 'SAIDA':
-        return ingrediente.saldoEstoque - valor;
+        return Number((ingrediente.saldoEstoque - valor).toFixed(3));
       case 'AJUSTE':
-        return ingrediente.saldoEstoque + valor;
+        return Number((ingrediente.saldoEstoque + valor).toFixed(3));
     }
   });
 
