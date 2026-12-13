@@ -120,7 +120,7 @@ public class IngredienteService {
         ingrediente.setUnidadeMedida(dto.unidadeMedida());
         ingrediente.setEstoqueMinimo(dto.estoqueMinimo());
 
-        Ingrediente atualizado = ingredienteRepository.save(ingrediente);
+        Ingrediente atualizado = ingredienteRepository.saveAndFlush(ingrediente);
         return IngredienteResponseDTO.fromEntity(atualizado);
     }
 

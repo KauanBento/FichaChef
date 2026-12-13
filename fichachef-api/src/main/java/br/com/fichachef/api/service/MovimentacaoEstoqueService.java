@@ -34,6 +34,12 @@ public class MovimentacaoEstoqueService {
      */
     @Transactional(readOnly = true)
     public List<MovimentacaoResponseDTO> listarHistorico(Long ingredienteId) {
+        if (ingredienteId != null && !ingredienteRepository.existsById(ingredienteId)) {
+            throw new RecursoNaoEncontradoException(
+                    "Ingrediente não encontrado com o ID " + ingredienteId + "."
+            );
+        }
+
         List<MovimentacaoEstoque> movimentacoes = (ingredienteId != null)
                 ? movimentacaoEstoqueRepository.findByIngredienteIdOrderByDataMovimentacaoDesc(ingredienteId)
                 : movimentacaoEstoqueRepository.findAllByOrderByDataMovimentacaoDesc();
@@ -75,7 +81,10 @@ public class MovimentacaoEstoqueService {
         movimentacao.setQuantidade(quantidade);
         movimentacao.setSaldoAnterior(saldoAnterior);
         movimentacao.setSaldoPosterior(saldoPosterior);
-        movimentacao.setObservacao(dto.observacao() != null ? dto.observacao().trim() : null);
+        String observacaoNormalizada = (dto.observacao() != null && !dto.observacao().isBlank())
+                ? dto.observacao().trim()
+                : null;
+        movimentacao.setObservacao(observacaoNormalizada);
 
         MovimentacaoEstoque salva = movimentacaoEstoqueRepository.save(movimentacao);
         return MovimentacaoResponseDTO.fromEntity(salva);
