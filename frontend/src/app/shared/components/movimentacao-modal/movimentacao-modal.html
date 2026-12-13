@@ -1,0 +1,144 @@
+<app-modal-dialog
+  eyebrow="CONTROLE DE ESTOQUE"
+  titulo="Registrar movimentação"
+  subtitulo="Lance entradas de compra, saídas avulsas ou ajustes de inventário."
+  [bloqueado]="salvando()"
+  (fechar)="fechar.emit()"
+>
+  <form class="mov-form" (submit)="salvar($event)">
+    <label class="fc-form-field">
+      <span>Ingrediente <b>*</b></span>
+      <select
+        class="fc-select"
+        name="ingredienteId"
+        [disabled]="ingredientePreSelecionadoId() !== null || salvando()"
+        [value]="ingredienteId() ?? ''"
+        (change)="onSelecionarIngrediente($event)"
+      >
+        @for (item of ingredientes(); track item.id) {
+          <option [value]="item.id">
+            {{ item.nome }} ({{ formatarQuantidade(item.saldoEstoque, item.unidadeMedida) }})
+          </option>
+        }
+      </select>
+    </label>
+
+    <div class="fc-form-field">
+      <span>Tipo de movimentação <b>*</b></span>
+      <div class="tipo-selector" role="radiogroup" aria-label="Tipo de movimentação">
+        <button
+          type="button"
+          class="tipo-option"
+          [class.active-entrada]="tipo() === 'ENTRADA'"
+          (click)="onSelecionarTipo('ENTRADA')"
+        >
+          <strong>Entrada</strong>
+          <small>Compra / reposição</small>
+        </button>
+        <button
+          type="button"
+          class="tipo-option"
+          [class.active-saida]="tipo() === 'SAIDA'"
+          (click)="onSelecionarTipo('SAIDA')"
+        >
+          <strong>Saída</strong>
+          <small>Perda / uso avulso</small>
+        </button>
+        <button
+          type="button"
+          class="tipo-option"
+          [class.active-ajuste]="tipo() === 'AJUSTE'"
+          (click)="onSelecionarTipo('AJUSTE')"
+        >
+          <strong>Ajuste</strong>
+          <small>Delta + ou −</small>
+        </button>
+      </div>
+    </div>
+
+    <div class="fc-form-grid">
+      <label class="fc-form-field">
+        <span>
+          Quantidade
+          @if (ingredienteSelecionado(); as ing) {
+            ({{ ing.unidadeMedida }})
+          }
+          <b>*</b>
+        </span>
+        <input
+          class="fc-input"
+          name="quantidade"
+          type="number"
+          step="0.001"
+          [attr.min]="tipo() === 'AJUSTE' ? null : 0.001"
+          required
+          [placeholder]="tipo() === 'AJUSTE' ? 'Ex.: -0.500 ou 1.200' : 'Ex.: 2.500'"
+          [value]="quantidadeTexto()"
+          (input)="onQuantidadeChange($event)"
+        />
+        <small>
+          @if (tipo() === 'AJUSTE') {
+            Aceita valor positivo (soma) ou negativo (subtrai).
+          } @else {
+            Informe um valor positivo (até 3 casas decimais).
+          }
+        </small>
+      </label>
+
+      <label class="fc-form-field">
+        <span>Observação <small>(opcional)</small></span>
+        <input
+          class="fc-input"
+          name="observacao"
+          type="text"
+          maxlength="255"
+          placeholder="Ex.: Compra fornecedor local"
+          [value]="observacao()"
+          (input)="onObservacaoChange($event)"
+        />
+      </label>
+    </div>
+
+    @if (ingredienteSelecionado(); as ing) {
+      <div class="saldo-preview" [class.saldo-invalido]="saldoPrevisto() !== null && saldoPrevisto()! < 0">
+        <div>
+          <span>Saldo atual</span>
+          <strong class="fc-tabular">{{ formatarQuantidade(ing.saldoEstoque, ing.unidadeMedida) }}</strong>
+        </div>
+        <span class="preview-arrow" aria-hidden="true">→</span>
+        <div>
+          <span>Saldo previsto</span>
+          <strong class="fc-tabular">
+            @if (saldoPrevisto(); as previsto) {
+              {{ formatarQuantidade(previsto, ing.unidadeMedida) }}
+            } @else {
+              {{ formatarQuantidade(ing.saldoEstoque, ing.unidadeMedida) }}
+            }
+          </strong>
+        </div>
+      </div>
+    }
+
+    @if (erro()) {
+      <p class="fc-form-error" role="alert">{{ erro() }}</p>
+    }
+
+    <footer class="fc-dialog-actions">
+      <button
+        type="button"
+        class="fc-btn fc-btn-secondary"
+        [disabled]="salvando()"
+        (click)="fechar.emit()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="fc-btn fc-btn-primary"
+        [disabled]="salvando() || (saldoPrevisto() !== null && saldoPrevisto()! < 0)"
+      >
+        {{ salvando() ? 'Registrando...' : 'Confirmar movimentação' }}
+      </button>
+    </footer>
+  </form>
+</app-modal-dialog>

@@ -26,11 +26,13 @@
      3. Cores de Fundo e Superfícies
      Fundos claros e superfícies brancas para cartões, tabelas, campos e modais.
      ------------------------------------------------------------------------ */
-  --color-bg-page: #f8faf7; /* [Sugestão] Fundo claro derivado da paleta neutra do guia para destacar superfícies brancas */
+  --color-bg-page: #f8faf7; /* [Sugestão] Fundo claro derivado da paleta neutra do guia */
   --color-bg-surface: #ffffff;
   --color-bg-table-header: #f8faf7;
   --color-bg-subtle: #f5f7f3;
-  --color-bg-overlay: rgba(41, 51, 47, 0.45); /* [Sugestão] Backdrop semitransparente para diálogos/modais */
+  --color-bg-overlay: rgba(41, 51, 47, 0.45); /* [Sugestão] Backdrop semitransparente para diálogos */
+  --color-skeleton-base: #f1f3f0; /* [Sugestão] Cor base de carregamento skeleton */
+  --color-skeleton-shine: #e6eae5; /* [Sugestão] Cor de brilho do skeleton */
 
   /* ------------------------------------------------------------------------
      4. Cores de Bordas e Separadores
@@ -38,119 +40,114 @@
      ------------------------------------------------------------------------ */
   --color-border: #e0e5df;
   --color-border-card: #e5e8e4;
-  --color-border-subtle: #eef1ed; /* [Sugestão] Separadores internos discretos (linhas de tabela e divisores) */
+  --color-border-subtle: #eef1ed; /* [Sugestão] Separadores internos discretos */
 
   /* ------------------------------------------------------------------------
      5. Cores Semânticas de Estado do FichaChef
-     Usadas sempre acompanhadas de texto (badges de disponibilidade, alertas
-     de estoque baixo, bloqueios por insumo insuficiente e ações destrutivas).
+     Usadas sempre acompanhadas de texto (disponibilidade, estoque baixo,
+     insumo insuficiente, ações destrutivas e categorias de ícones).
      ------------------------------------------------------------------------ */
   /* Disponível / Sucesso (receita disponível e estoque em dia) */
   --color-success: #34744d;
   --color-success-bg: #eaf4ed;
-  --color-success-border: #cbe3d3; /* [Sugestão] Borda sutil opcional para badges/alertas de sucesso */
+  --color-success-border: #cbe3d3; /* [Sugestão] */
 
   /* Atenção / Estoque Baixo (insumo abaixo do estoque mínimo) */
   --color-warning: #8a611e;
   --color-warning-bg: #fcf3e1;
-  --color-warning-border: #f2dfb7; /* [Sugestão] Borda sutil opcional para alertas de estoque baixo */
+  --color-warning-border: #f2dfb7; /* [Sugestão] */
 
-  /* Insumo Insuficiente / Erro / Ações Destrutivas (ex.: excluir) */
+  /* Insumo Insuficiente / Erro / Ações Destrutivas */
   --color-danger: #b24e3c;
   --color-danger-bg: #fceeea;
-  --color-danger-hover: #963f30; /* [Sugestão] Estado hover para botões de ação destrutiva */
-  --color-danger-border: #f3d2ca; /* [Sugestão] Borda sutil opcional para alertas de erro */
-  --color-on-danger: #ffffff; /* [Sugestão] Texto branco sobre botões destrutivos preenchidos */
+  --color-danger-hover: #963f30; /* [Sugestão] */
+  --color-danger-border: #f3d2ca; /* [Sugestão] */
+  --color-on-danger: #ffffff; /* [Sugestão] */
+
+  /* Categorias suaves de ícones [Sugestão] */
+  --color-herb-bg: #edf1e7;
+  --color-herb: #5c7349;
 
   /* ------------------------------------------------------------------------
      6. Foco Acessível
      Destaque de foco alinhado à cor primária conforme diretriz do guia.
      ------------------------------------------------------------------------ */
-  --color-focus-ring: var(--color-primary); /* [Sugestão] Cor do contorno de foco em navegação por teclado */
-  --shadow-focus-ring: 0 0 0 3px rgba(183, 86, 62, 0.22); /* [Sugestão] Halo suave de foco para campos e seletores */
+  --color-focus-ring: var(--color-primary); /* [Sugestão] */
+  --shadow-focus-ring: 0 0 0 3px rgba(183, 86, 62, 0.22); /* [Sugestão] */
 
   /* ------------------------------------------------------------------------
      7. Tipografia (Família, Escala, Pesos, Alturas de Linha e Espaçamento)
-     Baseada em DM Sans com hierarquia definida no README-UI.md.
      ------------------------------------------------------------------------ */
   --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
-  /* Escala de tamanhos (1rem = 16px) */
   --text-xs: 0.75rem;      /* 12px — cabeçalhos de tabela, texto auxiliar e badges */
   --text-sm: 0.875rem;     /* 14px — texto padrão e botões */
-  --text-md: 1rem;         /* 16px — [Sugestão] subtítulos e textos de maior destaque */
+  --text-md: 1rem;         /* 16px — [Sugestão] subtítulos e destaques intermediários */
   --text-lg: 1.0625rem;    /* 17px — título de seção */
-  --text-xl: 1.25rem;      /* 20px — [Sugestão] marca na sidebar e valores de KPIs */
-  --text-2xl: 1.875rem;    /* 30px — título principal da página */
+  --text-xl: 1.25rem;      /* 20px — [Sugestão] marca e valores de destaque */
+  --text-2xl: 1.875rem;    /* 30px — título principal da página e números de KPI */
 
-  /* Pesos tipográficos */
   --font-weight-regular: 400;
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
-  --font-weight-bold: 700; /* [Sugestão] Ênfase extra para números críticos ou marca */
+  --font-weight-bold: 700; /* [Sugestão] */
 
-  /* Alturas de linha [Sugestão] */
-  --leading-tight: 1.2;
-  --leading-snug: 1.35;
-  --leading-normal: 1.5;
+  --leading-tight: 1.2;    /* [Sugestão] */
+  --leading-snug: 1.35;    /* [Sugestão] */
+  --leading-normal: 1.5;   /* [Sugestão] */
 
-  /* Espaçamento entre letras (letter-spacing) */
   --tracking-page-title: -1px;
   --tracking-section-title: -0.3px;
-  --tracking-uppercase: 0.05em; /* [Sugestão] Para cabeçalhos de tabela e rótulos em maiúsculas */
+  --tracking-uppercase: 0.05em; /* [Sugestão] */
 
   /* ------------------------------------------------------------------------
      8. Escala de Espaçamento (Grade Base de 4px)
-     Usar múltiplos de 4px para margens, gaps e preenchimentos internos.
      ------------------------------------------------------------------------ */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;  /* Padding aproximado de cartões e margem horizontal em telas pequenas */
+  --space-5: 20px;
   --space-6: 24px;
-  --space-7: 28px;  /* Padding vertical da página em telas pequenas */
+  --space-7: 28px;
   --space-8: 32px;
-  --space-9: 36px;  /* Padding horizontal em telas médias */
-  --space-10: 40px; /* Padding vertical da página em telas grandes */
-  --space-12: 48px; /* Padding horizontal em telas grandes */
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
 
   /* ------------------------------------------------------------------------
      9. Raios de Borda (Border Radius)
-     Valores exatos observados no guia para cada categoria de componente.
      ------------------------------------------------------------------------ */
-  --radius-sm: 6px;     /* Badges */
-  --radius-md: 8px;     /* Botões, campos e seletores */
-  --radius-lg: 12px;    /* Cartões e painéis */
-  --radius-xl: 16px;    /* Diálogos e modais */
+  --radius-sm: 6px;      /* Badges */
+  --radius-md: 8px;      /* Botões, campos e seletores */
+  --radius-lg: 12px;     /* Cartões e painéis */
+  --radius-xl: 16px;     /* Diálogos e modais */
   --radius-full: 9999px; /* [Sugestão] Pílulas e indicadores circulares */
 
   /* ------------------------------------------------------------------------
-     10. Sombras e Elevação
-     Sombra elevada solicitada para diálogos; demais níveis são complementares.
+     10. Sombras e Elevação [Sugestão]
      ------------------------------------------------------------------------ */
-  --shadow-xs: 0 1px 2px rgba(41, 51, 47, 0.05); /* [Sugestão] Elevação mínima para controles */
-  --shadow-sm: 0 1px 3px rgba(41, 51, 47, 0.06), 0 1px 2px rgba(41, 51, 47, 0.04); /* [Sugestão] Cartões e painéis sutis */
-  --shadow-md: 0 6px 16px rgba(41, 51, 47, 0.08); /* [Sugestão] Menus flutuantes e popovers */
-  --shadow-lg: 0 20px 40px -12px rgba(41, 51, 47, 0.18), 0 4px 12px rgba(41, 51, 47, 0.08); /* [Sugestão] Sombra elevada para diálogos */
+  --shadow-xs: 0 1px 2px rgba(41, 51, 47, 0.05);
+  --shadow-sm: 0 1px 3px rgba(41, 51, 47, 0.06), 0 1px 2px rgba(41, 51, 47, 0.04);
+  --shadow-md: 0 6px 16px rgba(41, 51, 47, 0.08);
+  --shadow-lg: 0 20px 40px -12px rgba(41, 51, 47, 0.18), 0 4px 12px rgba(41, 51, 47, 0.08);
+  --shadow-primary-sm: 0 3px 6px rgba(183, 86, 62, 0.16);
 
   /* ------------------------------------------------------------------------
      11. Dimensões de Layout e Controles
-     Medidas estruturais da aplicação compartilhadas entre layout e páginas.
      ------------------------------------------------------------------------ */
-  --sidebar-width: 240px; /* [Sugestão] Alinhado à sidebar fixa atual (sidebar.css / main-layout.css) */
+  --sidebar-width: 240px;
   --content-max-width: 1600px;
-  --page-padding-x-sm: var(--space-5);  /* 20px em telas pequenas */
-  --page-padding-x-md: var(--space-9);  /* 36px em telas médias */
-  --page-padding-x-lg: var(--space-12); /* 48px em telas grandes */
-  --page-padding-y-sm: var(--space-7);  /* 28px em telas pequenas */
-  --page-padding-y-lg: var(--space-10); /* 40px em telas grandes */
-  --control-height: 44px;               /* Altura aproximada de campos e seletores */
-  --card-padding: var(--space-5);       /* Padding aproximado de 20px para cartões */
+  --page-padding-x-sm: var(--space-5);
+  --page-padding-x-md: var(--space-9);
+  --page-padding-x-lg: var(--space-12);
+  --page-padding-y-sm: var(--space-7);
+  --page-padding-y-lg: var(--space-10);
+  --control-height: 44px;
+  --card-padding: var(--space-5);
 
   /* ------------------------------------------------------------------------
      12. Transições e Camadas (z-index) [Sugestão]
-     Padronizam microinterações e empilhamento de sidebar, modais e notificações.
      ------------------------------------------------------------------------ */
   --transition-fast: 150ms ease;
   --transition-base: 200ms ease;

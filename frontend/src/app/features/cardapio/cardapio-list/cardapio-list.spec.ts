@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { CardapioList } from './cardapio-list';
 
 describe('CardapioList', () => {
@@ -11,7 +12,7 @@ describe('CardapioList', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [CardapioList],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     }).compileComponents();
 
     httpMock = TestBed.inject(HttpTestingController);
@@ -48,17 +49,36 @@ describe('CardapioList', () => {
     expect(component).toBeTruthy();
   });
 
-  it('deve calcular KPIs e filtrar receitas por nome e ID', () => {
+  it('calcula KPIs e filtra receitas por nome, ID e disponibilidade', () => {
     expect(component.totalPratos()).toBe(2);
     expect(component.totalDisponiveis()).toBe(1);
     expect(component.totalIndisponiveis()).toBe(1);
 
     component.termoBusca.set('#102');
-    expect(component.receitasFiltradas().length).toBe(1);
-    expect(component.receitasFiltradas()[0].nome).toBe('Filé à Parmegiana');
+    expect(component.receitasFiltradas().map((r) => r.id)).toEqual([102]);
 
-    component.termoBusca.set('burger');
-    expect(component.receitasFiltradas().length).toBe(1);
-    expect(component.receitasFiltradas()[0].id).toBe(101);
+    component.termoBusca.set('file');
+    expect(component.receitasFiltradas().map((r) => r.id)).toEqual([102]);
+
+    component.termoBusca.set('');
+    component.filtroStatus.set('disponiveis');
+    expect(component.receitasFiltradas().map((r) => r.id)).toEqual([101]);
+  });
+
+  it('carrega a ficha técnica completa ao abrir detalhes da receita', () => {
+    component.onVerFicha(component.receitas()[0]);
+
+    const req = httpMock.expectOne('http://localhost:8080/api/receitas/101');
+    expect(req.request.method).toBe('GET');
+    req.flush({
+      id: 101,
+      nome: 'X-Burger FichaChef',
+      modoPreparo: 'Grelhar carne e montar no pão.',
+      precoVenda: 28,
+      disponivelParaPreparo: true,
+      itens: [],
+    });
+
+    expect(component.receitaVisualizando()?.id).toBe(101);
   });
 });

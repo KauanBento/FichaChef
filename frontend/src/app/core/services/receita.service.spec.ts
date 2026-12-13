@@ -19,10 +19,6 @@ describe('ReceitaService', () => {
     httpMock.verify();
   });
 
-  it('should be created', () => {
-    expect(service).toBeTruthy();
-  });
-
   it('deve listar receitas via GET /api/receitas', () => {
     service.listar().subscribe((receitas) => {
       expect(receitas.length).toBe(1);
@@ -40,6 +36,24 @@ describe('ReceitaService', () => {
         disponivelParaPreparo: true,
       },
     ]);
+  });
+
+  it('deve preparar prato via POST /api/receitas/{id}/preparar', () => {
+    service.preparar(101, { quantidadePorcoes: 2 }).subscribe((detalhe) => {
+      expect(detalhe.id).toBe(101);
+    });
+
+    const req = httpMock.expectOne('http://localhost:8080/api/receitas/101/preparar');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ quantidadePorcoes: 2 });
+    req.flush({
+      id: 101,
+      nome: 'X-Burger FichaChef',
+      modoPreparo: 'Grelhe a carne e monte o sanduíche.',
+      precoVenda: 28,
+      disponivelParaPreparo: true,
+      itens: [],
+    });
   });
 
   it('deve excluir receita via DELETE /api/receitas/{id}', () => {

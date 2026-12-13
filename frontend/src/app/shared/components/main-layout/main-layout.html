@@ -1,6 +1,10 @@
 <div class="layout-container">
   <app-sidebar />
   <main class="main-content">
-    <router-outlet />
+    <div class="page-outlet">
+      <router-outlet />
+    </div>
+    <app-page-footer />
   </main>
+  <app-toast-container />
 </div>

@@ -1,0 +1,108 @@
+<app-modal-dialog
+  eyebrow="BAIXA AUTOMÁTICA DE ESTOQUE"
+  [titulo]="'Preparar ' + receita().nome"
+  subtitulo="Escolha quantas porções serão produzidas. Todos os insumos serão descontados atomicamente."
+  tamanho="lg"
+  [bloqueado]="preparando()"
+  (fechar)="fechar.emit()"
+>
+  <form (submit)="confirmarPreparo($event)">
+    <div class="portions-bar">
+      <label class="portions-label" for="porcoes-input">
+        <strong>Quantidade de porções</strong>
+        <small>A baixa só é executada se todos os insumos tiverem saldo suficiente.</small>
+      </label>
+
+      <div class="stepper">
+        <button
+          type="button"
+          class="fc-btn fc-btn-secondary stepper-btn"
+          aria-label="Diminuir porções"
+          [disabled]="porcoes() <= 1 || preparando()"
+          (click)="ajustarPorcoes(-1)"
+        >
+          −
+        </button>
+        <input
+          id="porcoes-input"
+          class="fc-input stepper-input fc-tabular"
+          type="number"
+          min="1"
+          step="1"
+          [value]="porcoes()"
+          (input)="onPorcoesInput($event)"
+        />
+        <button
+          type="button"
+          class="fc-btn fc-btn-secondary stepper-btn"
+          aria-label="Aumentar porções"
+          [disabled]="preparando()"
+          (click)="ajustarPorcoes(1)"
+        >
+          +
+        </button>
+      </div>
+    </div>
+
+    <div class="impact-table-wrap">
+      <table class="impact-table">
+        <thead>
+          <tr>
+            <th>Ingrediente</th>
+            <th>Consumo ({{ porcoes() }}x)</th>
+            <th>Saldo atual</th>
+            <th>Saldo após preparo</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of consumoPrevisto(); track item.itemId) {
+            <tr [class.row-insuficiente]="!item.suficiente">
+              <td class="item-name">{{ item.nomeIngrediente }}</td>
+              <td class="fc-tabular">−{{ formatarQuantidade(item.consumo, item.unidadeMedida) }}</td>
+              <td class="fc-tabular">
+                {{ formatarQuantidade(item.saldoEstoqueAtual, item.unidadeMedida) }}
+              </td>
+              <td class="fc-tabular">
+                @if (item.suficiente) {
+                  <span class="saldo-ok">
+                    {{ formatarQuantidade(item.restante, item.unidadeMedida) }}
+                  </span>
+                } @else {
+                  <span class="fc-badge fc-tone-danger">
+                    Falta {{ formatarQuantidade(-item.restante, item.unidadeMedida) }}
+                  </span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (erro()) {
+      <p class="fc-form-error error-spacing" role="alert">{{ erro() }}</p>
+    }
+
+    <footer class="fc-dialog-actions">
+      <button
+        type="button"
+        class="fc-btn fc-btn-secondary"
+        [disabled]="preparando()"
+        (click)="fechar.emit()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="fc-btn fc-btn-primary"
+        [disabled]="preparando() || !podePreparar()"
+      >
+        {{
+          preparando()
+            ? 'Preparando...'
+            : 'Confirmar preparo (' + porcoes() + (porcoes() === 1 ? ' porção)' : ' porções)')
+        }}
+      </button>
+    </footer>
+  </form>
+</app-modal-dialog>

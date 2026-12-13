@@ -1,0 +1,116 @@
+.mov-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.tipo-selector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.tipo-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  text-align: left;
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.tipo-option strong {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+}
+
+.tipo-option small {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.tipo-option:hover {
+  background: var(--color-bg-subtle);
+}
+
+.tipo-option.active-entrada {
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+}
+
+.tipo-option.active-entrada strong {
+  color: var(--color-success);
+}
+
+.tipo-option.active-saida {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-bg);
+}
+
+.tipo-option.active-saida strong {
+  color: var(--color-danger);
+}
+
+.tipo-option.active-ajuste {
+  border-color: var(--color-warning-border);
+  background: var(--color-warning-bg);
+}
+
+.tipo-option.active-ajuste strong {
+  color: var(--color-warning);
+}
+
+.saldo-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+
+.saldo-preview > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.saldo-preview span {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.saldo-preview strong {
+  font-size: var(--text-md);
+  color: var(--color-text-primary);
+}
+
+.preview-arrow {
+  font-size: var(--text-lg);
+  color: var(--color-text-muted);
+}
+
+.saldo-preview.saldo-invalido {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-bg);
+}
+
+.saldo-preview.saldo-invalido strong {
+  color: var(--color-danger);
+}
+
+@media (max-width: 600px) {
+  .tipo-selector {
+    grid-template-columns: 1fr;
+  }
+}

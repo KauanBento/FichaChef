@@ -47,4 +47,35 @@ describe('MovimentacaoService', () => {
       },
     ]);
   });
+
+  it('registra movimentação manual via POST /api/movimentacoes', () => {
+    const payload = {
+      ingredienteId: 2,
+      tipo: 'ENTRADA' as const,
+      quantidade: 5,
+      observacao: 'Compra semanal',
+    };
+
+    service.registrar(payload).subscribe((mov) => {
+      expect(mov.saldoPosterior).toBe(10);
+    });
+
+    const request = httpMock.expectOne('http://localhost:8080/api/movimentacoes');
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(payload);
+    request.flush({
+      id: 9,
+      ingredienteId: 2,
+      nomeIngrediente: 'Carne Bovina',
+      unidadeMedida: 'KG',
+      receitaId: null,
+      nomeReceita: null,
+      tipo: 'ENTRADA',
+      quantidade: 5,
+      saldoAnterior: 5,
+      saldoPosterior: 10,
+      observacao: 'Compra semanal',
+      dataMovimentacao: '2026-12-13T10:00:00',
+    });
+  });
 });

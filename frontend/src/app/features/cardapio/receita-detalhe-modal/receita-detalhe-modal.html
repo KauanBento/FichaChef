@@ -1,0 +1,93 @@
+<app-modal-dialog
+  [eyebrow]="'FICHA TÉCNICA #' + formatarId(receita().id)"
+  [titulo]="receita().nome"
+  subtitulo="Proporções padronizadas, modo de preparo e conferência de estoque."
+  tamanho="lg"
+  (fechar)="fechar.emit()"
+>
+  <div class="detail-meta">
+    <div class="meta-box">
+      <span>Preço de venda</span>
+      <strong class="fc-tabular">{{ formatarMoeda(receita().precoVenda) }}</strong>
+    </div>
+    <div class="meta-box">
+      <span>Composição</span>
+      <strong>
+        {{ receita().itens.length }}
+        {{ receita().itens.length === 1 ? 'ingrediente' : 'ingredientes' }}
+      </strong>
+    </div>
+    <div class="meta-box">
+      <span>Disponibilidade</span>
+      <div>
+        @if (receita().disponivelParaPreparo) {
+          <span class="fc-badge fc-badge-pill fc-tone-success">
+            <span class="fc-badge-dot" aria-hidden="true"></span>
+            Disponível
+          </span>
+        } @else {
+          <span class="fc-badge fc-badge-pill fc-tone-danger">
+            <span class="fc-badge-dot" aria-hidden="true"></span>
+            Insumo Insuficiente
+          </span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <section class="detail-section">
+    <h3>Ingredientes necessários (1 porção)</h3>
+    <div class="detail-table-wrap">
+      <table class="detail-table">
+        <thead>
+          <tr>
+            <th>Ingrediente</th>
+            <th>Necessário</th>
+            <th>Em estoque</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of receita().itens; track item.itemId) {
+            <tr>
+              <td class="item-name">{{ item.nomeIngrediente }}</td>
+              <td class="fc-tabular">
+                {{ formatarQuantidade(item.quantidadeNecessaria, item.unidadeMedida) }}
+              </td>
+              <td class="fc-tabular">
+                {{ formatarQuantidade(item.saldoEstoqueAtual, item.unidadeMedida) }}
+              </td>
+              <td>
+                @if (item.disponivel) {
+                  <span class="fc-badge fc-tone-success">OK</span>
+                } @else {
+                  <span class="fc-badge fc-tone-danger">Falta estoque</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="detail-section">
+    <h3>Modo de preparo</h3>
+    <p class="prep-text">{{ receita().modoPreparo }}</p>
+  </section>
+
+  <footer class="fc-dialog-actions">
+    <button type="button" class="fc-btn fc-btn-secondary" (click)="fechar.emit()">Fechar</button>
+    <button type="button" class="fc-btn fc-btn-secondary" (click)="editar.emit(receita())">
+      Editar receita
+    </button>
+    <button
+      type="button"
+      class="fc-btn fc-btn-primary"
+      [disabled]="!receita().disponivelParaPreparo"
+      (click)="preparar.emit(receita())"
+    >
+      Preparar prato
+    </button>
+  </footer>
+</app-modal-dialog>

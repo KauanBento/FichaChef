@@ -1,0 +1,175 @@
+<app-modal-dialog
+  [eyebrow]="modoEdicao() ? 'CARDÁPIO' : 'NOVA FICHA TÉCNICA'"
+  [titulo]="modoEdicao() ? 'Editar receita' : 'Cadastrar receita'"
+  subtitulo="Defina os dados do prato e as proporções exatas de cada insumo."
+  tamanho="lg"
+  [bloqueado]="salvando()"
+  (fechar)="fechar.emit()"
+>
+  <form (submit)="salvar($event)">
+    <!-- Seção 1: Dados principais -->
+    <section class="fc-form-section">
+      <div class="fc-form-section-title">
+        <span class="fc-step-badge">1</span>
+        <span>Dados do prato</span>
+      </div>
+
+      <div class="fc-form-grid">
+        <label class="fc-form-field">
+          <span>Nome da receita <b>*</b></span>
+          <input
+            class="fc-input"
+            name="nome"
+            type="text"
+            maxlength="150"
+            required
+            placeholder="Ex.: X-Burger FichaChef"
+            [value]="nome()"
+            (input)="nome.set($any($event.target).value); erro.set(null)"
+          />
+        </label>
+
+        <label class="fc-form-field">
+          <span>Preço de venda (R$) <b>*</b></span>
+          <input
+            class="fc-input"
+            name="precoVenda"
+            type="number"
+            min="0.01"
+            step="0.01"
+            required
+            placeholder="Ex.: 28.00"
+            [value]="precoVenda()"
+            (input)="precoVenda.set($any($event.target).value); erro.set(null)"
+          />
+        </label>
+      </div>
+
+      <label class="fc-form-field">
+        <span>Modo de preparo <b>*</b></span>
+        <textarea
+          class="fc-textarea"
+          name="modoPreparo"
+          required
+          placeholder="Descreva o passo a passo padronizado de preparo..."
+          [value]="modoPreparo()"
+          (input)="modoPreparo.set($any($event.target).value); erro.set(null)"
+        ></textarea>
+      </label>
+    </section>
+
+    <!-- Seção 2: Composição da ficha técnica -->
+    <section class="composition-section">
+      <div class="composition-header">
+        <div class="fc-form-section-title">
+          <span class="fc-step-badge">2</span>
+          <span>Composição de ingredientes</span>
+        </div>
+
+        <button
+          type="button"
+          class="fc-btn fc-btn-secondary fc-btn-sm"
+          [disabled]="carregandoIngredientes() || ingredientesCatalogo().length === 0"
+          (click)="adicionarLinha()"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          Adicionar ingrediente
+        </button>
+      </div>
+
+      @if (carregandoIngredientes()) {
+        <p class="helper-note">Carregando catálogo de ingredientes...</p>
+      } @else if (ingredientesCatalogo().length === 0) {
+        <div class="catalog-empty">
+          <p>Você ainda não possui ingredientes cadastrados no catálogo.</p>
+          <a routerLink="/ingredientes" class="fc-btn fc-btn-secondary fc-btn-sm" (click)="fechar.emit()">
+            Ir para Ingredientes
+          </a>
+        </div>
+      } @else {
+        <div class="itens-list">
+          @for (linha of itens(); track linha.chave) {
+            <div class="item-row">
+              <label class="fc-form-field">
+                <span>Ingrediente <b>*</b></span>
+                <select
+                  class="fc-select"
+                  required
+                  [value]="linha.ingredienteId ?? ''"
+                  (change)="atualizarIngrediente(linha.chave, $event)"
+                >
+                  <option value="">Selecione um insumo...</option>
+                  @for (ing of ingredientesCatalogo(); track ing.id) {
+                    <option
+                      [value]="ing.id"
+                      [disabled]="ingredienteJaUsadoEmOutraLinha(linha.chave, ing.id)"
+                    >
+                      {{ ing.nome }} ({{ formatarQuantidade(ing.saldoEstoque, ing.unidadeMedida) }})
+                    </option>
+                  }
+                </select>
+              </label>
+
+              <label class="fc-form-field qty-col">
+                <span>
+                  Quantidade
+                  @if (unidadeDaLinha(linha.ingredienteId); as unidade) {
+                    ({{ unidade }})
+                  }
+                  <b>*</b>
+                </span>
+                <input
+                  class="fc-input"
+                  type="number"
+                  min="0.001"
+                  step="0.001"
+                  required
+                  placeholder="0.150"
+                  [value]="linha.quantidade"
+                  (input)="atualizarQuantidade(linha.chave, $event)"
+                />
+              </label>
+
+              <button
+                type="button"
+                class="fc-icon-btn fc-icon-btn-danger remove-btn"
+                aria-label="Remover ingrediente"
+                title="Remover ingrediente"
+                [disabled]="itens().length <= 1"
+                (click)="removerLinha(linha.chave)"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M3 6h18M8 6V4h8v2m-11 0 1 15h12l1-15M10 11v6m4-6v6" />
+                </svg>
+              </button>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    @if (erro()) {
+      <p class="fc-form-error error-spacing" role="alert">{{ erro() }}</p>
+    }
+
+    <footer class="fc-dialog-actions">
+      <button
+        type="button"
+        class="fc-btn fc-btn-secondary"
+        [disabled]="salvando()"
+        (click)="fechar.emit()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="submit"
+        class="fc-btn fc-btn-primary"
+        [disabled]="salvando() || carregandoIngredientes() || ingredientesCatalogo().length === 0"
+      >
+        {{ salvando() ? 'Salvando...' : modoEdicao() ? 'Salvar alterações' : 'Cadastrar receita' }}
+      </button>
+    </footer>
+  </form>
+</app-modal-dialog>

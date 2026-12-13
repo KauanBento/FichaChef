@@ -1,17 +1,27 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Ingrediente, IngredienteRequest } from '../models/ingrediente.model';
+import { API_BASE_URL } from '../config/api.config';
+import {
+  Ingrediente,
+  IngredienteDetalhe,
+  IngredienteRequest,
+} from '../models/ingrediente.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class IngredienteService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/ingredientes';
+  private readonly apiUrl = `${API_BASE_URL}/ingredientes`;
 
-  listar(): Observable<Ingrediente[]> {
-    return this.http.get<Ingrediente[]>(this.apiUrl);
+  listar(nome?: string): Observable<Ingrediente[]> {
+    const params = nome?.trim() ? new HttpParams().set('nome', nome.trim()) : undefined;
+    return this.http.get<Ingrediente[]>(this.apiUrl, { params });
+  }
+
+  buscarPorId(id: number): Observable<IngredienteDetalhe> {
+    return this.http.get<IngredienteDetalhe>(`${this.apiUrl}/${id}`);
   }
 
   cadastrar(dados: IngredienteRequest): Observable<Ingrediente> {

@@ -1,6 +1,7 @@
 import { UnidadeMedida } from './ingrediente.model';
 
 export type TipoMovimentacao = 'ENTRADA' | 'SAIDA' | 'PREPARO' | 'AJUSTE';
+export type TipoMovimentacaoManual = 'ENTRADA' | 'SAIDA' | 'AJUSTE';
 
 export interface Movimentacao {
   id: number;
@@ -15,4 +16,11 @@ export interface Movimentacao {
   saldoPosterior: number;
   observacao: string | null;
   dataMovimentacao: string;
+}
+
+export interface MovimentacaoRequest {
+  ingredienteId: number;
+  tipo: TipoMovimentacaoManual;
+  quantidade: number;
+  observacao: string | null;
 }

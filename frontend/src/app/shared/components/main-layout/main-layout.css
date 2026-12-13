@@ -5,10 +5,17 @@
 }
 
 .main-content {
+  display: flex;
   flex: 1;
+  flex-direction: column;
   min-width: 0;
+  min-height: 100vh;
   margin-left: var(--sidebar-width);
   padding: var(--page-padding-y-lg) var(--page-padding-x-lg);
+}
+
+.page-outlet {
+  flex: 1;
 }
 
 @media (max-width: 1200px) {
@@ -23,6 +30,7 @@
   }
 
   .main-content {
+    min-height: auto;
     margin-left: 0;
     padding: var(--page-padding-y-sm) var(--page-padding-x-sm);
   }

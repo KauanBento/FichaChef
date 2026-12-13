@@ -1,34 +1,58 @@
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ReceitaResumo } from '../../../core/models/receita.model';
+import { ReceitaDetalhe, ReceitaResumo } from '../../../core/models/receita.model';
 import { ReceitaService } from '../../../core/services/receita.service';
+import { ToastService } from '../../../core/services/toast.service';
+import {
+  correspondeBuscaPorNomeOuId,
+  formatarId,
+  formatarMoeda,
+} from '../../../core/utils/formatters';
+import { extrairMensagemErro } from '../../../core/utils/http-error.util';
+import { ConfirmDialog } from '../../../shared/components/confirm-dialog/confirm-dialog';
+import { PageHeader } from '../../../shared/components/page-header/page-header';
+import { PrepararPratoModal } from '../preparar-prato-modal/preparar-prato-modal';
+import { ReceitaDetalheModal } from '../receita-detalhe-modal/receita-detalhe-modal';
+import { ReceitaFormModal } from '../receita-form-modal/receita-form-modal';
+
+type FiltroDisponibilidade = 'todos' | 'disponiveis' | 'insuficientes';
 
 @Component({
   selector: 'app-cardapio-list',
-  imports: [],
+  imports: [
+    PageHeader,
+    ConfirmDialog,
+    ReceitaFormModal,
+    ReceitaDetalheModal,
+    PrepararPratoModal,
+  ],
   templateUrl: './cardapio-list.html',
   styleUrl: './cardapio-list.css',
 })
 export class CardapioList implements OnInit {
   private readonly receitaService = inject(ReceitaService);
+  private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly formatadorMoeda = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  });
-
-  // Estado reativo da tela via Signals
-  readonly receitas = signal<ReceitaResumo[]>([]);
-  readonly termoBusca = signal('');
-  readonly carregando = signal(true);
-  readonly erro = signal<string | null>(null);
-  readonly excluindoId = signal<number | null>(null);
-
-  // Linhas de apoio para o skeleton durante o carregamento
   readonly skeletonLinhas = [1, 2, 3, 4, 5];
 
-  // KPIs derivados automaticamente da lista carregada
+  readonly receitas = signal<ReceitaResumo[]>([]);
+  readonly termoBusca = signal('');
+  readonly filtroStatus = signal<FiltroDisponibilidade>('todos');
+  readonly carregando = signal(true);
+  readonly erro = signal<string | null>(null);
+  readonly carregandoAcaoId = signal<number | null>(null);
+
+  // Controle dos modais
+  readonly modalFormAberto = signal(false);
+  readonly receitaEditando = signal<ReceitaDetalhe | null>(null);
+  readonly receitaVisualizando = signal<ReceitaDetalhe | null>(null);
+  readonly receitaPreparando = signal<ReceitaDetalhe | null>(null);
+  readonly receitaExcluindo = signal<ReceitaResumo | null>(null);
+  readonly excluindo = signal(false);
+
+  // KPIs derivados
   readonly totalPratos = computed(() => this.receitas().length);
   readonly totalDisponiveis = computed(
     () => this.receitas().filter((receita) => receita.disponivelParaPreparo).length,
@@ -36,30 +60,37 @@ export class CardapioList implements OnInit {
   readonly totalIndisponiveis = computed(
     () => this.receitas().filter((receita) => !receita.disponivelParaPreparo).length,
   );
+  readonly badgeTotal = computed(() => {
+    const total = this.totalPratos();
+    return total === 1 ? '1 prato' : `${total} pratos`;
+  });
 
-  // Filtro instantâneo por nome (sem acento/maiúsculas) ou ID (com ou sem '#')
   readonly receitasFiltradas = computed(() => {
-    const termoBruto = this.termoBusca().trim();
-    if (!termoBruto) {
-      return this.receitas();
-    }
-
-    const termoNormalizado = this.normalizarTexto(termoBruto);
-    const termoId = termoBruto.replace(/^#/, '');
+    const termo = this.termoBusca();
+    const status = this.filtroStatus();
 
     return this.receitas().filter((receita) => {
-      const correspondeNome = this.normalizarTexto(receita.nome).includes(termoNormalizado);
-      const correspondeId = termoId.length > 0 && String(receita.id).includes(termoId);
-      return correspondeNome || correspondeId;
+      const combinaBusca = correspondeBuscaPorNomeOuId(termo, receita.nome, receita.id);
+      const combinaStatus =
+        status === 'todos' ||
+        (status === 'disponiveis' && receita.disponivelParaPreparo) ||
+        (status === 'insuficientes' && !receita.disponivelParaPreparo);
+
+      return combinaBusca && combinaStatus;
     });
   });
+
+  readonly formatarId = formatarId;
+  readonly formatarPreco = formatarMoeda;
 
   ngOnInit(): void {
     this.carregarReceitas();
   }
 
-  carregarReceitas(): void {
-    this.carregando.set(true);
+  carregarReceitas(exibirSkeleton = true): void {
+    if (exibirSkeleton) {
+      this.carregando.set(true);
+    }
     this.erro.set(null);
 
     this.receitaService
@@ -80,26 +111,38 @@ export class CardapioList implements OnInit {
   }
 
   onBuscar(evento: Event): void {
-    const input = evento.target as HTMLInputElement;
-    this.termoBusca.set(input.value);
+    this.termoBusca.set((evento.target as HTMLInputElement).value);
   }
 
-  limparBusca(): void {
+  onFiltrarStatus(evento: Event): void {
+    this.filtroStatus.set((evento.target as HTMLSelectElement).value as FiltroDisponibilidade);
+  }
+
+  limparFiltros(): void {
     this.termoBusca.set('');
-  }
-
-  formatarPreco(valor: number): string {
-    return this.formatadorMoeda.format(valor);
+    this.filtroStatus.set('todos');
   }
 
   formatarIngredientes(quantidade: number): string {
     return quantidade === 1 ? '1 item' : `${quantidade} itens`;
   }
 
-  // Ganchos limpos para os modais/telas das próximas etapas
   onCadastrar(): void {
-    // TODO: abrir modal ou navegar para o formulário de cadastro de receita
-    console.info('Ação: cadastrar nova receita');
+    this.receitaEditando.set(null);
+    this.modalFormAberto.set(true);
+  }
+
+  onVerFicha(receita: ReceitaResumo): void {
+    this.buscarDetalhesParaAcao(receita.id, (detalhe) => {
+      this.receitaVisualizando.set(detalhe);
+    });
+  }
+
+  onEditar(receita: ReceitaResumo): void {
+    this.buscarDetalhesParaAcao(receita.id, (detalhe) => {
+      this.receitaEditando.set(detalhe);
+      this.modalFormAberto.set(true);
+    });
   }
 
   onPreparar(receita: ReceitaResumo): void {
@@ -107,53 +150,94 @@ export class CardapioList implements OnInit {
       return;
     }
 
-    // TODO: abrir modal de preparo de porções com baixa automática de estoque
-    console.info('Ação: preparar receita', receita);
+    this.buscarDetalhesParaAcao(receita.id, (detalhe) => {
+      this.receitaPreparando.set(detalhe);
+    });
   }
 
-  onVerFicha(receita: ReceitaResumo): void {
-    // TODO: abrir visualização da ficha técnica completa da receita
-    console.info('Ação: ver ficha técnica', receita);
+  abrirEdicaoPeloDetalhe(detalhe: ReceitaDetalhe): void {
+    this.receitaVisualizando.set(null);
+    this.receitaEditando.set(detalhe);
+    this.modalFormAberto.set(true);
   }
 
-  onEditar(receita: ReceitaResumo): void {
-    // TODO: abrir formulário de edição da receita
-    console.info('Ação: editar receita', receita);
+  abrirPreparoPeloDetalhe(detalhe: ReceitaDetalhe): void {
+    this.receitaVisualizando.set(null);
+    this.receitaPreparando.set(detalhe);
   }
 
-  onExcluir(receita: ReceitaResumo): void {
-    const confirmado = window.confirm(
-      `Deseja realmente excluir a receita "${receita.nome}" (#${receita.id})? Os ingredientes permanecerão intactos no catálogo.`,
-    );
+  onReceitaSalva(): void {
+    this.modalFormAberto.set(false);
+    this.receitaEditando.set(null);
+    this.carregarReceitas(false);
+  }
 
-    if (!confirmado) {
+  onPratoPreparado(): void {
+    this.receitaPreparando.set(null);
+    this.carregarReceitas(false);
+  }
+
+  solicitarExclusao(receita: ReceitaResumo): void {
+    this.receitaExcluindo.set(receita);
+  }
+
+  mensagemExclusao(receita: ReceitaResumo): string {
+    return `Deseja excluir a receita "${receita.nome}" (#${formatarId(receita.id)})? Os ingredientes permanecerão intactos no catálogo.`;
+  }
+
+  confirmarExclusao(): void {
+    const alvo = this.receitaExcluindo();
+    if (!alvo) {
       return;
     }
 
-    this.excluindoId.set(receita.id);
+    this.excluindo.set(true);
     this.erro.set(null);
 
     this.receitaService
-      .excluir(receita.id)
+      .excluir(alvo.id)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
-          this.receitas.update((lista) => lista.filter((item) => item.id !== receita.id));
-          this.excluindoId.set(null);
+          this.receitas.update((lista) => lista.filter((item) => item.id !== alvo.id));
+          this.excluindo.set(false);
+          this.receitaExcluindo.set(null);
+          this.toastService.sucesso(`Receita "${alvo.nome}" excluída do cardápio.`);
         },
-        error: () => {
-          this.erro.set(
-            `Não foi possível excluir "${receita.nome}". Tente novamente em instantes.`,
+        error: (err: HttpErrorResponse) => {
+          this.excluindo.set(false);
+          this.receitaExcluindo.set(null);
+          const mensagem = extrairMensagemErro(
+            err,
+            `Não foi possível excluir "${alvo.nome}". Tente novamente em instantes.`,
           );
-          this.excluindoId.set(null);
+          this.erro.set(mensagem);
+          this.toastService.erro(mensagem);
         },
       });
   }
 
-  private normalizarTexto(texto: string): string {
-    return texto
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase();
+  private buscarDetalhesParaAcao(id: number, aoCarregar: (detalhe: ReceitaDetalhe) => void): void {
+    this.carregandoAcaoId.set(id);
+    this.erro.set(null);
+
+    this.receitaService
+      .buscarPorId(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (detalhe) => {
+          this.carregandoAcaoId.set(null);
+          aoCarregar(detalhe);
+        },
+        error: (err: HttpErrorResponse) => {
+          this.carregandoAcaoId.set(null);
+          const mensagem = extrairMensagemErro(
+            err,
+            'Não foi possível carregar os detalhes da receita.',
+          );
+          this.erro.set(mensagem);
+          this.toastService.erro(mensagem);
+        },
+      });
   }
 }

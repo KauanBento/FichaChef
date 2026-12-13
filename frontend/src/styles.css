@@ -4,6 +4,7 @@
    1. Fonte externa (DM Sans, conforme README-UI.md)
    2. Tokens de design (:root)
    3. Reset moderno e estilos base globais
+   4. Padrões reutilizáveis do Design System
    ========================================================================== */
 
 /* Fonte DM Sans (pesos 400, 500, 600 e 700 definidos no guia visual) */
@@ -14,3 +15,6 @@
 
 /* 2. Reset moderno, padrões de tipografia e foco acessível */
 @import './styles/base.css';
+
+/* 3. Padrões compartilhados de botões, cards, tabelas, formulários e estados */
+@import './styles/patterns.css';

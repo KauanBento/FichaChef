@@ -1,0 +1,39 @@
+<div class="modal-backdrop" (click)="tentarFechar()">
+  <section
+    class="modal-surface"
+    [class.modal-sm]="tamanho() === 'sm'"
+    [class.modal-lg]="tamanho() === 'lg'"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="titulo()"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="modal-header">
+      <div class="modal-heading">
+        @if (eyebrow(); as textoEyebrow) {
+          <span class="modal-eyebrow">{{ textoEyebrow }}</span>
+        }
+        <h2>{{ titulo() }}</h2>
+        @if (subtitulo(); as textoSubtitulo) {
+          <p>{{ textoSubtitulo }}</p>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="fc-icon-btn"
+        aria-label="Fechar janela"
+        [disabled]="bloqueado()"
+        (click)="tentarFechar()"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m18 6-12 12M6 6l12 12" />
+        </svg>
+      </button>
+    </header>
+
+    <div class="modal-body">
+      <ng-content />
+    </div>
+  </section>
+</div>

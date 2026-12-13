@@ -1,0 +1,63 @@
+.composition-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.composition-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.helper-note {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.catalog-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-4);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+}
+
+.itens-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.item-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px auto;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.remove-btn {
+  margin-bottom: 5px;
+}
+
+.error-spacing {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 640px) {
+  .item-row {
+    grid-template-columns: 1fr auto;
+  }
+
+  .item-row > .fc-form-field:first-child {
+    grid-column: 1 / -1;
+  }
+}

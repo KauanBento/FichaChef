@@ -6,6 +6,7 @@ import { Historico } from './historico';
 describe('Historico', () => {
   let component: Historico;
   let fixture: ComponentFixture<Historico>;
+  let httpMock: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -34,11 +35,23 @@ describe('Historico', () => {
         observacao: 'Preparo de 1x X-Burger',
         dataMovimentacao: '2026-12-11T13:00:00',
       },
+      {
+        id: 7,
+        ingredienteId: 1,
+        nomeIngrediente: 'Pão de Brioche',
+        unidadeMedida: 'UN',
+        receitaId: null,
+        nomeReceita: null,
+        tipo: 'ENTRADA',
+        quantidade: 20,
+        saldoAnterior: 4,
+        saldoPosterior: 24,
+        observacao: 'Compra padaria',
+        dataMovimentacao: '2026-12-10T09:30:00',
+      },
     ]);
     await fixture.whenStable();
   });
-
-  let httpMock: HttpTestingController;
 
   afterEach(() => {
     httpMock.verify();
@@ -48,14 +61,23 @@ describe('Historico', () => {
     expect(component).toBeTruthy();
   });
 
-  it('mostra o preparo e os detalhes da movimentação retornada pela API', () => {
+  it('exibe KPIs, movimentações e filtra por tipo e termo', () => {
     const html = fixture.nativeElement as HTMLElement;
 
     expect(html.textContent).toContain('Movimentações recentes');
     expect(html.textContent).toContain('X-Burger');
     expect(html.textContent).toContain('Carne Bovina');
     expect(html.textContent).toContain('−0,15 KG');
-    expect(html.textContent).toContain('Preparo');
+    expect(component.totalRegistros()).toBe(2);
+    expect(component.totalPreparos()).toBe(1);
+    expect(component.totalEntradas()).toBe(1);
+
+    component.filtroTipo.set('ENTRADA');
+    expect(component.movimentacoesFiltradas().map((item) => item.id)).toEqual([7]);
+
+    component.filtroTipo.set('todos');
+    component.termoBusca.set('padaria');
+    expect(component.movimentacoesFiltradas().map((item) => item.id)).toEqual([7]);
   });
 
   it('mostra um estado vazio quando não há movimentações', () => {

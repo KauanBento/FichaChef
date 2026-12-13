@@ -1,76 +1,43 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
-import { ReceitaResumo } from '../models/receita.model';
-
-/**
- * Dados mockados para facilitar testes visuais no navegador caso a API local
- * ainda esteja offline. Para ativar, altere `USAR_MOCK` para `true`.
- */
-const USAR_MOCK = false;
-
-const RECEITAS_MOCK: ReceitaResumo[] = [
-  {
-    id: 101,
-    nome: 'X-Burger FichaChef',
-    precoVenda: 28.0,
-    quantidadeIngredientes: 3,
-    disponivelParaPreparo: true,
-  },
-  {
-    id: 102,
-    nome: 'Risoto de Cogumelos Frescos',
-    precoVenda: 54.9,
-    quantidadeIngredientes: 6,
-    disponivelParaPreparo: true,
-  },
-  {
-    id: 103,
-    nome: 'Filé à Parmegiana da Casa',
-    precoVenda: 62.5,
-    quantidadeIngredientes: 5,
-    disponivelParaPreparo: false,
-  },
-  {
-    id: 104,
-    nome: 'Suco Natural de Laranja',
-    precoVenda: 12.0,
-    quantidadeIngredientes: 1,
-    disponivelParaPreparo: true,
-  },
-  {
-    id: 105,
-    nome: 'Brownie com Sorvete Artesanal',
-    precoVenda: 24.5,
-    quantidadeIngredientes: 4,
-    disponivelParaPreparo: false,
-  },
-];
+import { Observable } from 'rxjs';
+import { API_BASE_URL } from '../config/api.config';
+import {
+  PrepararPratoRequest,
+  ReceitaDetalhe,
+  ReceitaRequest,
+  ReceitaResumo,
+} from '../models/receita.model';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ReceitaService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:8080/api/receitas';
+  private readonly apiUrl = `${API_BASE_URL}/receitas`;
 
-  // Cópia local usada apenas quando USAR_MOCK === true
-  private mockStore: ReceitaResumo[] = [...RECEITAS_MOCK];
+  listar(nome?: string): Observable<ReceitaResumo[]> {
+    const params = nome?.trim() ? new HttpParams().set('nome', nome.trim()) : undefined;
+    return this.http.get<ReceitaResumo[]>(this.apiUrl, { params });
+  }
 
-  listar(): Observable<ReceitaResumo[]> {
-    if (USAR_MOCK) {
-      return of([...this.mockStore]);
-    }
+  buscarPorId(id: number): Observable<ReceitaDetalhe> {
+    return this.http.get<ReceitaDetalhe>(`${this.apiUrl}/${id}`);
+  }
 
-    return this.http.get<ReceitaResumo[]>(this.apiUrl);
+  cadastrar(dados: ReceitaRequest): Observable<ReceitaDetalhe> {
+    return this.http.post<ReceitaDetalhe>(this.apiUrl, dados);
+  }
+
+  atualizar(id: number, dados: ReceitaRequest): Observable<ReceitaDetalhe> {
+    return this.http.put<ReceitaDetalhe>(`${this.apiUrl}/${id}`, dados);
   }
 
   excluir(id: number): Observable<void> {
-    if (USAR_MOCK) {
-      this.mockStore = this.mockStore.filter((receita) => receita.id !== id);
-      return of(void 0);
-    }
-
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
+  }
+
+  preparar(id: number, dados: PrepararPratoRequest): Observable<ReceitaDetalhe> {
+    return this.http.post<ReceitaDetalhe>(`${this.apiUrl}/${id}/preparar`, dados);
   }
 }
